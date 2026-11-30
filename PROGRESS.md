@@ -1,0 +1,21 @@
+# MEDLEARN 3.3 — progres bank soal
+Target: 20 soal tervalidasi per materi, 30 materi, 600 soal.
+Aturan: hanya dari isi slide; tanpa mengarang; QC qc.py harus "issues 0";
+komposisi 4 mudah/10 sedang/6 sulit, 4 konsep/6 mekanisme/6 klinis/4 analisis.
+
+## Selesai (bank1-4)
+jiwa-pertahanan, saraf-tik, jiwa-mood, pk-lcs, saraf-stroke, mikro-bakteri
+
+## Selesai batch 5
+saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
+
+## Antrean
+B5: saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
+B6: saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
+B7: jiwa-pemeriksaan, jiwa-somatoform, jiwa-kepribadian, farmako-antipsi
+B8: pa-ssp1, pa-ssp2, saraf-motorik, saraf-movement
+B9: saraf-kranial, saraf-mbo, rad-cns, rehab-stroke
+B10: ikm-keluarga, mikro-praktikum, mikro-imvic
+
+## Terblokir
+parasit-saraf — file 21 MB, konektor Drive tidak bisa mengunduh
