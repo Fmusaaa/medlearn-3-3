@@ -25,19 +25,7 @@ const SK_TEKS={
  4:'Pasien laki-laki usia 35 tahun sejak 6 bulan terakhir sering marah-marah di rumah pada istri dan anaknya, hingga membanting barang-barang, serta menuduh istrinya ingin meracuninya. Saat ini ia pun sering tidak mau mandi dan berganti pakaian dan sudah tidak mau lagi pergi ke pasar, tempat selama ini ia berjualan, karena menurutnya ada orang-orang jahat yang ingin membunuhnya. Sejak 3 bulan terakhir ini, istrinya sering memergokinya tengah bicara sendiri di kamar, dan belakangan ini semakin sering. Sebelumnya pasien memang sering berprasangka buruk terhadap orang lain dan mudah curiga, namun tidak pernah sampai menuduh istrinya sendiri ingin membunuhnya, ia juga orang yang suka menyendiri. Tidak ada keluarga menderita penyakit serupa. Dari hasil pemeriksaan psikiatri didapatkan: tought of echo, waham kejar, halusinasi auditorial.',
  5:'Seorang laki-laki umur 25 tahun datang ke rumah sakit diantar keluarganya karena tidak sadarkan diri. Berdasarkan keterangan dari keluarga pasien menderita demam, nyeri kepala dan muntah. Memiliki riwayat kejang demam saat berusia 4 tahun. Pada pemeriksaan fisik ditemukan Tensi 120/80 mmHg. Nadi 100 x/mnt RR 20 x/mnt, suhu 38 °C, kesadaran E3M5V4, pemeriksaan kaku kuduk (+). Dokter menduga mengalami infeksi pada susunan saraf pusat dan untuk menegakkan diagnosa diambil sampel cairan serebrospinal.'};
 const JUMPS=['Klarifikasi istilah dan konsep','Identifikasi dan penetapan masalah','Brainstorming dan identifikasi potensi solusi','Menginventarisasi hasil langkah 3 (peta konsep)','Merumuskan sasaran pembelajaran (LO)','Mengumpulkan informasi tambahan (belajar mandiri)','Sintesis dan pengujian informasi'];
-const SKILLS=[
- {k:'s1',n:'Wawancara psikiatri',h:24,t:'Memperoleh informasi kondisi dan riwayat psikiatrik pasien melalui wawancara; mengidentifikasi psikopatologi dari penampilan umum, emosi-afek, pikiran, dan motorik-perilaku.'},
- {k:'s2',n:'Pemeriksaan status psikiatri',h:29,t:'Menilai status mental pasien secara sistematis.'},
- {k:'s3',n:'Pemeriksaan patriks dan kontrapatriks',h:37,t:'Menilai kelainan sendi sakroiliaka dan koksae.'},
- {k:'s4',n:'Pemeriksaan kesadaran pada psikiatri',h:41,t:'Menilai kesadaran secara kualitatif dan kuantitatif, termasuk uji orientasi.'},
- {k:'s5',n:'Pemeriksaan sensorik',h:47,t:'Menilai rasa raba, nyeri, suhu, rasa gerak dan posisi, getar, serta sensibilitas diskriminasi.'},
- {k:'s6',n:'Pemeriksaan refleks fisiologis',h:56,t:'Mengevaluasi refleks fisiologis tubuh dan mendeteksi gangguan.'},
- {k:'s7',n:'Pemeriksaan refleks patologis 1',h:63,t:'Mendeteksi refleks patologis (a.l. Hoffman, Tromner).'},
- {k:'s8',n:'Pemeriksaan refleks patologis 2',h:69,t:'Mendeteksi refleks patologis kelompok kedua (a.l. Babinski dan kelompoknya).'},
- {k:'s9',n:'Pemeriksaan rangsang meningeal',h:76,t:'Menilai tanda rangsang meningeal: kaku kuduk, Brudzinski I dan II, Kernig, Laseque.',
-  c:['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan pemeriksaan dan meminta persetujuan','Melakukan cuci tangan sebelum pemeriksaan','Melakukan pemeriksaan kaku kuduk','Melakukan pemeriksaan Brudzinski I','Melakukan pemeriksaan Brudzinski II','Melakukan pemeriksaan Kernig','Melakukan pemeriksaan Laseque','Melakukan interpretasi hasil pemeriksaan','Melakukan cuci tangan setelah pemeriksaan','Mengakhiri sesi, mengucapkan terima kasih dan salam'],cs:'resmi'},
- {k:'s10',n:'Pemeriksaan motorik',h:81,t:'Menilai postur dan habitus, gerakan involunter, tonus otot, dan kekuatan otot.',
-  c:['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan pemeriksaan dan meminta persetujuan','Melakukan cuci tangan sebelum pemeriksaan','Meminta pasien berdiri dengan santai','Mengamati bentuk tubuh dan ada tidaknya gerakan involunter','Melakukan pemeriksaan tonus otot','Melakukan pemeriksaan kekuatan otot','Melakukan interpretasi hasil pemeriksaan','Melakukan cuci tangan setelah pemeriksaan','Mengakhiri sesi, mengucapkan terima kasih dan salam'],cs:'resmi'}];
+const SKILLS=[{"k": "s1", "n": "Anamnesa psikiatri", "jn": "Wawancara psikiatri", "h": 24, "hc": 27, "t": "Memperoleh informasi kondisi dan riwayat psikiatrik pasien melalui wawancara yang sistematis.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan wawancara dan meminta persetujuan", "Menanyakan keluhan utama pasien", "Menanyakan onset munculnya gejala", "Menanyakan kronologi faktor pencetus sampai timbulnya gejala", "Menanyakan perkembangan gejala dan perubahan perilaku pasien", "Menanyakan dampak gejala dengan kehidupan sekarang", "Menanyakan keluhan penyerta termasuk gejala fisik yang muncul", "Menanyakan pengobatan saat ini; jika sudah berobat, tanyakan obatnya dan respon terapinya", "Menanyakan riwayat psikiatri sebelumnya, termasuk riwayat pengobatan meliputi nama obat, tempat berobat dan respon terapi", "Menanyakan riwayat penyakit medis", "Menanyakan riwayat penggunaan zat psikotropika, narkotika, alkohol", "Menanyakan riwayat perkembangan perilaku pada masa anak, remaja sampai dewasa", "Menanyakan riwayat penyakit psikiatri pada keluarga", "Menanyakan kebiasaan perilaku buruk pasien seperti antisosial, temperamental, terlibat kekerasan, berjudi dan perilaku lain yang melanggar norma hukum dan sosial", "Merangkum hasil wawancara", "Mengakhiri sesi wawancara, mengucapkan terimakasih dan salam"], "sec": {}, "mx": 36}, {"k": "s2", "n": "Pemeriksaan status psikiatri", "jn": "Pemeriksaan status psikiatri", "h": 29, "hc": 35, "t": "Menilai status mental pasien secara sistematis, dari deskripsi umum sampai tilikan.", "c": ["Memberi salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Ekspresi wajah", "Postur dan gerakan", "Kerapihan (pakaian dan dandanan)", "Sikap terhadap pemeriksa", "Mood", "Afek", "Keserasian", "Produktivitas pikiran", "Arus pikiran", "Gangguan pengucapan/bahasa", "Halusinasi (persepsi tanpa objek)", "Ilusi (kesalahan mempersepsikan objek)", "Depersonalisasi (persepsi diri yang salah)", "Derealisasi (persepsi terhadap lingkungan yang salah)", "Isi pikiran: waham, obsesi, preokupasi", "Orientasi waktu", "Orientasi tempat", "Orientasi orang", "Daya ingat segera", "Daya ingat jangka pendek", "Daya ingat jangka panjang", "Konsentrasi dan perhatian", "Pikiran abstrak", "Intelegensi dan kemampuan informasi (tingkat pengetahuan)", "Daya nilai sosial", "Daya nilai realitas", "Uji daya nilai", "Tilikan", "Mengucapkan salam dan terimakasih"], "sec": {"3": "Deskripsi umum — penampilan", "6": "Perilaku dan aktivitas psikomotorik", "7": "Mood, afek, keserasian", "10": "Bentuk pikiran", "13": "Gangguan persepsi", "17": "Isi pikiran", "18": "Orientasi", "21": "Daya ingat", "27": "Daya nilai"}, "mx": 64}, {"k": "s3", "n": "Pemeriksaan patriks dan kontrapatriks", "jn": "Pemeriksaan Patrick dan kontrapatrick", "h": 37, "hc": 39, "t": "Menilai kelainan sendi sakroiliaka dan koksae.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Minta pasien berbaring di meja periksa dengan kedua tungkai diluruskan", "Melakukan cuci tangan sebelum pemeriksaan", "Lakukan fleksi sendi lutut, abduksi dan internal rotasi pada salah satu tungkai pasien", "Satu tangan pemeriksa menahan bagian anterior superior os iliaka, sementara tangan satunya menekan lutut pasien yang sedang dalam posisi fleksi", "Nilai adakah nyeri dan lokasinya, bandingkan tungkai kanan dan kiri", "Lakukan fleksi sendi lutut, abduksi dan eksternal rotasi pada salah satu tungkai pasien", "Satu tangan pemeriksa menahan bagian anterior superior os iliaka, sementara tangan satunya menekan lutut pasien yang sedang dalam posisi fleksi", "Nilai adakah nyeri dan lokasinya, bandingkan tungkai kanan dan kiri", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {"5": "Patrick's sign", "8": "Contra-patrick's sign"}, "mx": 26}, {"k": "s4", "n": "Pemeriksaan kesadaran pada psikiatri", "jn": "Pemeriksaan kesadaran pada psikiatri", "h": 41, "hc": 45, "t": "Menilai kesadaran secara kuantitatif dan kualitatif, termasuk orientasi dan fluktuasi kesadaran.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Lakukan observasi pada pasien meliputi kontak mata, respons terhadap sapaan, postur tubuh, dan kewaspadaan terhadap lingkungan sekitar", "Melakukan pemeriksaan kesadaran kuantitatif dengan respon verbal dan respon nyeri jika tidak ada respon dengan verbal", "Tentukan derajat kesadaran pada pasien: komposmentis/apatis/somnolen/sopor/koma. Jika sopor atau koma, segera cek GCS, tanda vital, dan pemeriksaan fisik lainnya. Jika tidak sopor atau koma, lanjutkan dengan pemeriksaan kesadaran kualitatif", "Lakukan penilaian kejernihan sensorium", "Lakukan penilaian atensi/perhatian", "Lakukan penilaian orientasi", "Lakukan penilaian fluktuasi kesadaran", "Lakukan interpretasi hasil pemeriksaan untuk menentukan kategori kesadaran", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {"5": "Pemeriksaan derajat kesadaran kuantitatif", "6": "Pemeriksaan derajat kesadaran kualitatif"}, "mx": 24}, {"k": "s5", "n": "Pemeriksaan sensorik", "jn": "Pemeriksaan sensorik", "h": 47, "hc": 53, "t": "Menilai rasa raba, nyeri, suhu, rasa gerak dan posisi, getar, serta sensibilitas diskriminasi.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Melakukan pemeriksaan sensorik raba", "Melakukan pemeriksaan sensorik nyeri", "Melakukan pemeriksaan sensorik suhu", "Melakukan pemeriksaan rasa gerak dan rasa sikap/posisi", "Melakukan pemeriksaan rasa getar", "Melakukan pemeriksaan rasa tekan dalam", "Melakukan pemeriksaan rasa nyeri dalam", "Melakukan pemeriksaan sensibilitas diskriminasi", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {"4": "Pemeriksaan sensibilitas eksteroseptif", "7": "Pemeriksaan sensibilitas proprioseptif"}, "mx": 30}, {"k": "s6", "n": "Pemeriksaan refleks fisiologis", "jn": "Pemeriksaan refleks fisiologis", "h": 56, "hc": 61, "t": "Mengevaluasi refleks superfisial dan refleks dalam serta mendeteksi gangguannya.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Melakukan pemeriksaan refleks abdomen", "Melakukan pemeriksaan refleks anal", "Melakukan pemeriksaan refleks kremaster", "Melakukan pemeriksaan refleks biseps", "Melakukan pemeriksaan refleks triseps", "Melakukan pemeriksaan refleks brachioradialis", "Melakukan pemeriksaan refleks patella", "Melakukan pemeriksaan refleks achiles", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {"4": "Pemeriksaan refleks superfisial", "7": "Pemeriksaan refleks dalam"}, "mx": 30}, {"k": "s7", "n": "Pemeriksaan refleks patologis 1", "jn": "Pemeriksaan refleks patologis 1", "h": 63, "hc": 67, "t": "Mendeteksi refleks patologis kelompok pertama: Hoffman, Tromner, klonus, Rossolimo, Mendel-Bechterew.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Melakukan pemeriksaan refleks hoffman", "Melakukan pemeriksaan refleks tromner", "Melakukan pemeriksaan klonus patella", "Melakukan pemeriksaan klonus achilles", "Melakukan pemeriksaan refleks rossolimo", "Melakukan pemeriksaan refleks Mendel Beckhterew", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {}, "mx": 26}, {"k": "s8", "n": "Pemeriksaan refleks patologis 2", "jn": "Pemeriksaan refleks patologis 2", "h": 69, "hc": 73, "t": "Mendeteksi kelompok refleks Babinski: Babinski, Chaddock, Oppenheim, Gordon, Gonda, Schaeffer.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Melakukan pemeriksaan refleks babinski", "Melakukan pemeriksaan refleks chaddock", "Melakukan pemeriksaan refleks oppenheim", "Melakukan pemeriksaan refleks gordon", "Melakukan pemeriksaan refleks gonda", "Melakukan pemeriksaan refleks scaeffer", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {}, "mx": 26}, {"k": "s9", "n": "Pemeriksaan rangsang meningeal", "jn": "Pemeriksaan rangsang meningeal", "h": 76, "hc": 79, "t": "Menilai tanda rangsang meningeal: kaku kuduk, Brudzinski I dan II, Kernig, Laseque.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Melakukan pemeriksaan kaku kuduk", "Melakukan pemeriksaan brudzinski I", "Melakukan pemeriksaan brudzinski II", "Melakukan pemeriksaan kerniq", "Melakukan pemeriksaan laseque", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {}, "mx": 24}, {"k": "s10", "n": "Pemeriksaan motorik", "jn": "Pemeriksaan motorik", "h": 81, "hc": 83, "t": "Menilai postur dan habitus, gerakan involunter, tonus otot, dan kekuatan otot.", "c": ["Memberikan salam dan memperkenalkan diri", "Menanyakan identitas pasien", "Menjelaskan tujuan pemeriksaan dan meminta persetujuan", "Melakukan cuci tangan sebelum pemeriksaan", "Meminta pasien berdiri dengan santai, amati bentuk tubuh dan tonus otot", "Amati ada tidaknya gerakan involunter", "Melakukan pemeriksaan tonus otot", "Melakukan pemeriksaan kekuatan otot", "Melakukan interpretasi hasil pemeriksaan", "Melakukan cuci tangan setelah pemeriksaan", "Mengakhiri sesi pemeriksaan, mengucapkan terimakasih dan salam"], "sec": {}, "mx": 22}];
 const SKILLAB=[
  ['2026-12-04','08.50-11.20','Pemeriksaan sensorik','dr. Yustiana Arie Suwanto, M.Biomed, SpMK','s5'],
  ['2026-12-04','14.40-17.10','Anamnesa psikiatri','dr. Syarifah Zahra, M.Gz','s1'],
@@ -76,9 +64,9 @@ function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok
 function daysLeft(){if(!S.uam)return null;const d=Math.ceil((new Date(S.uam+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
-const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',skill:'Skill Lab',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',skill:'Skill Lab',glos:'Glosarium',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
 function go(p){location.hash=p;}
-function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,skill:vSkill,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,skill:vSkill,glos:vGlos,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
   $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
 
@@ -422,33 +410,100 @@ function vPbl(){
   document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>startSesi({sk:b.dataset.sx,mode:'practice',n:20,label:'Skenario '+b.dataset.sx}));
 }
 
-/* ---------- skill lab ---------- */
+/* ---------- skill lab + OSCE ---------- */
+let OSCE=null;
 function vSkill(){
+  const ord=SKILLS.slice().sort((x,y)=>{const p=slOf(x.k),q=slOf(y.k);return !p||!q?0:(p[0]+p[1]).localeCompare(q[0]+q[1]);});
   let h=`<section class="card"><h2>Jadwal Skill Lab Kelompok 5B</h2>
   <p class="muted">Dari "JADWAL SKILLAB KELAS B MODUL 3.3 TA 2026/2027". Perhatikan: empat sesi terakhir jatuh pada Selasa dan Kamis, bukan Jumat.</p>
   <table class="stack"><thead><tr><th>Tanggal</th><th>Waktu</th><th>Keterampilan</th><th>Instruktur</th></tr></thead><tbody>
   ${SKILLAB.map(x=>`<tr${x[0]===today()?' class="now"':''}><td>${esc(fmt(x[0]))}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td><td>${esc(x[3])}</td></tr>`).join('')}
   </tbody></table>
   <label class="fl"><span>Catatan tambahan</span><textarea class="in ta" id="sjad" placeholder="Ruangan, perubahan jadwal, dsb.">${esc(S.notes.__skilljadwal||'')}</textarea></label>
-  <p class="muted">Seluruh keterampilan modul ini berada pada level kompetensi 4A menurut buku panduan.</p></section>`;
-  const ord=SKILLS.slice().sort((a,b)=>{const x=slOf(a.k),y=slOf(b.k);return !x||!y?0:(x[0]+x[1]).localeCompare(y[0]+y[1]);});
-  ord.forEach(s=>{const d=S.skill[s.k]||{};
-   const jd=slOf(s.k);
+  <p class="muted">Seluruh keterampilan modul ini berada pada level kompetensi 4A. Ceklist di bawah disalin dari lembar penilaian resmi buku panduan, dengan skor 0 = tidak dilakukan, 1 = dilakukan tapi kurang lengkap, 2 = dilakukan lengkap.</p></section>`;
+  ord.forEach(s=>{const d=S.skill[s.k]||{}, jd=slOf(s.k), sc=skScore(s.k);
    h+=`<section class="card"><h2>${esc(s.n)}</h2>
-   ${jd?`<p><span class="tag ok">${esc(fmt(jd[0]))} · ${esc(jd[1])}</span> ${esc(jd[3])}${jd[2]!==s.n?` · di jadwal tertulis "${esc(jd[2])}"`:''}</p>`:''}
-   <p class="muted">Buku panduan Modul 3.3, mulai hlm. ${s.h} · level kompetensi 4A</p>
+   ${jd?`<p><span class="tag ok">${esc(fmt(jd[0]))} · ${esc(jd[1])}</span> ${esc(jd[3])}</p>`:''}
+   <p class="muted">Ceklist resmi buku panduan hlm. ${s.hc} · materi mulai hlm. ${s.h} · ${s.c.length} langkah · nilai maksimum ${s.mx}${s.jn!==s.n?` · di buku panduan tertulis "${esc(s.jn)}"`:''}</p>
    <p>${esc(s.t)}</p>
-   <h3>Ceklist</h3>`;
-   if(s.c){h+=`<p class="muted">Diambil dari ceklist penilaian resmi di buku panduan.</p><div class="jl">${s.c.map((x,i)=>`<label class="ck"><input type="checkbox" data-sc="${s.k}|${i}"${d['c'+i]?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;}
-   else{h+=`<p class="warn">Rubrik resmi keterampilan ini belum disalin ke aplikasi. Buka buku panduan hlm. ${s.h} saat berlatih; ceklist di bawah hanya kerangka latihan buatan, bukan standar penilaian resmi.</p>
-   <div class="jl">${['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan dan meminta persetujuan','Cuci tangan sebelum pemeriksaan','Melakukan langkah inti sesuai buku panduan','Melakukan interpretasi hasil','Cuci tangan setelah pemeriksaan','Mengakhiri sesi dengan salam'].map((x,i)=>`<label class="ck"><input type="checkbox" data-sc="${s.k}|${i}"${d['c'+i]?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;}
-   h+=`<label class="fl"><span>Kesalahan saya saat latihan</span><textarea class="in ta" data-sn="${s.k}" placeholder="…">${esc(d.note||'')}</textarea></label>
+   <div class="row"><button class="btn pri" data-osce="${s.k}">Mulai latihan OSCE bertimer</button>
+   ${sc?`<span class="tag ok">Latihan terakhir ${sc}%</span>`:''}</div>
+   <details><summary>Lihat ${s.c.length} langkah ceklist</summary>${ckList(s,d,false)}</details>
+   <label class="fl"><span>Kesalahan saya saat latihan</span><textarea class="in ta" data-sn="${s.k}" placeholder="…">${esc(d.note||'')}</textarea></label>
    <label class="fl"><span>Evaluasi</span><select class="in" data-se="${s.k}"><option value="">— belum dilatih —</option>${['Belum bisa','Bisa dengan bantuan','Bisa mandiri','Lancar dan runtut'].map(x=>`<option${d.ev===x?' selected':''}>${x}</option>`).join('')}</select></label></section>`;});
   $('#v').innerHTML=h;
   $('#sjad').onchange=e=>{S.notes.__skilljadwal=e.target.value;save();toast('Disimpan.');};
-  document.querySelectorAll('[data-sc]').forEach(c=>c.onchange=()=>{const[k,i]=c.dataset.sc.split('|');S.skill[k]=S.skill[k]||{};S.skill[k]['c'+i]=c.checked;save();});
   document.querySelectorAll('[data-sn]').forEach(t=>t.onchange=()=>{const k=t.dataset.sn;S.skill[k]=S.skill[k]||{};S.skill[k].note=t.value;save();toast('Disimpan.');});
   document.querySelectorAll('[data-se]').forEach(t=>t.onchange=()=>{const k=t.dataset.se;S.skill[k]=S.skill[k]||{};S.skill[k].ev=t.value;save();});
+  document.querySelectorAll('[data-osce]').forEach(b=>b.onclick=()=>osceStart(b.dataset.osce));
+}
+const skOf=k=>SKILLS.find(x=>x.k===k);
+function skScore(k){const d=S.skill[k];if(!d||!d.last)return null;return d.last;}
+function ckList(s,d,live){
+  return '<div class="jl">'+s.c.map((x,i)=>{
+    const hd=s.sec[String(i)]?`<div class="sech">${esc(s.sec[String(i)])}</div>`:'';
+    if(!live) return hd+`<div class="ck"><span class="nm">${i+1}</span> ${esc(x)}</div>`;
+    const v=(d.sc||{})[i];
+    return hd+`<div class="ck sk"><span class="nm">${i+1}</span><span class="tx">${esc(x)}</span>
+     <span class="sc">${[0,1,2].map(n=>`<button class="pb${v===n?' cur':''}" data-sk="${i}|${n}">${n}</button>`).join('')}</span></div>`;}).join('')+'</div>';
+}
+function osceStart(k){
+  const s=skOf(k);
+  OSCE={k,sc:{},t0:Date.now(),mode:'belajar'};
+  osceRender();
+}
+function osceRender(){
+  const s=skOf(OSCE.k), n=s.c.length, done=Object.keys(OSCE.sc).length;
+  const tot=Object.values(OSCE.sc).reduce((a,b)=>a+b,0), pct=Math.round(tot/s.mx*100);
+  $('#v').innerHTML=`<section class="card"><div class="qhead"><span>Latihan OSCE · ${esc(s.n)}</span><span><b id="oclk">00:00</b></span></div>
+  <h2>${esc(s.n)}</h2>
+  <p class="muted">Ceklist resmi buku panduan hlm. ${s.hc}. Nilai 0 = tidak dilakukan, 1 = kurang lengkap, 2 = lengkap. Nilai akhir = total ÷ ${s.mx} × 100%.</p>
+  <div class="grid4">${card('Langkah dinilai',done+' / '+n,'')}${card('Skor',tot+' / '+s.mx,'')}${card('Nilai',pct+'%','')}${card('Mode','latihan mandiri','bukan penilaian resmi')}</div>
+  ${ckList(s,{sc:OSCE.sc},true)}
+  <div class="row"><button class="btn" id="oall2">Tandai semua lengkap</button><button class="btn" id="oclr">Kosongkan</button>
+  <button class="btn pri" id="ofin">Selesai & simpan nilai</button><button class="btn" id="obk">Kembali</button></div></section>`;
+  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const[i,n2]=b.dataset.sk.split('|').map(Number);
+    if(OSCE.sc[i]===n2)delete OSCE.sc[i]; else OSCE.sc[i]=n2; osceRender();});
+  $('#oall2').onclick=()=>{s.c.forEach((_,i)=>OSCE.sc[i]=2);osceRender();};
+  $('#oclr').onclick=()=>{OSCE.sc={};osceRender();};
+  $('#obk').onclick=()=>{OSCE=null;vSkill();};
+  $('#ofin').onclick=()=>{
+    const d=S.skill[OSCE.k]||{}; d.last=pct; d.sc=OSCE.sc; d.lastD=today();
+    d.sec=Math.round((Date.now()-OSCE.t0)/1000);
+    S.skill[OSCE.k]=d; save();
+    const miss=s.c.map((x,i)=>({x,v:OSCE.sc[i]})).filter(o=>o.v===undefined||o.v<2);
+    $('#v').innerHTML=`<section class="card"><h2>Hasil latihan: ${esc(s.n)}</h2>
+     <div class="grid4">${card('Nilai',pct+'%','')}${card('Skor',tot+' / '+s.mx,'')}${card('Waktu',Math.floor(d.sec/60)+'m '+d.sec%60+'s','')}${card('Langkah lengkap',Object.values(OSCE.sc).filter(v=>v===2).length+' / '+n,'')}</div>
+     ${miss.length?`<h3>Langkah yang perlu diperbaiki</h3><ul class="rec">${miss.map(o=>`<li>${esc(o.x)} <span class="tag ${o.v===undefined?'no':'mid'}">${o.v===undefined?'belum dinilai':'skor '+o.v}</span></li>`).join('')}</ul>`:'<p>Seluruh langkah dinilai lengkap.</p>'}
+     <p class="muted">Nilai ini hasil penilaian sendiri untuk latihan, bukan nilai resmi dari instruktur.</p>
+     <div class="row"><button class="btn pri" id="oag">Ulangi</button><button class="btn" id="obk2">Kembali ke Skill Lab</button></div></section>`;
+    $('#oag').onclick=()=>osceStart(OSCE.k); $('#obk2').onclick=()=>{OSCE=null;vSkill();};};
+  otick();
+}
+function otick(){ if(!OSCE)return; const el=$('#oclk'); if(!el)return;
+  const sec=Math.floor((Date.now()-OSCE.t0)/1000);
+  el.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  clearTimeout(OSCE._k); OSCE._k=setTimeout(otick,1000); }
+
+/* ---------- glosarium ---------- */
+function vGlos(){
+  const terms={};
+  DATA.q.forEach(q=>{const m=matOf(q.m);
+    (terms[q.concept]=terms[q.concept]||{dep:m.dep,topik:m.topik,file:m.file,items:[]}).items.push(q);});
+  const deps=[...new Set(Object.values(terms).map(t=>t.dep))];
+  $('#v').innerHTML=`<section class="card"><h2>Glosarium konsep</h2>
+  <p class="muted">${Object.keys(terms).length} konsep yang benar-benar muncul di materi dosen, diambil dari bank soal beserta penjelasan dan rujukan slidenya. Daftar ini tumbuh seiring bank soal bertambah.</p>
+  <div class="row"><input id="gq" class="in" placeholder="Cari istilah…"><select id="gd" class="in"><option value="">Semua departemen</option>${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div></section><div id="gl"></div>`;
+  const draw=()=>{const q=($('#gq').value||'').toLowerCase(), d=$('#gd').value;
+    const ks=Object.keys(terms).filter(k=>(!d||terms[k].dep===d)&&(!q||k.toLowerCase().includes(q)||terms[k].topik.toLowerCase().includes(q))).sort((a,b)=>a.localeCompare(b));
+    $('#gl').innerHTML=ks.length?ks.map(k=>{const t=terms[k],q0=t.items[0];
+      return `<details class="card"><summary><b>${esc(k)}</b> <span class="tag">${esc(t.dep)}</span></summary>
+      <p>${esc(q0.why)}</p>
+      <p class="muted">Muncul di ${esc(t.topik)} — ${esc(q0.ref)}${t.items.length>1?` · ${t.items.length} soal terkait`:''}</p>
+      <button class="btn sm" data-gq="${esc(q0.m)}">Latihan materi ini</button></details>`;}).join('')
+      :'<section class="card"><p class="muted">Tidak ada istilah yang cocok.</p></section>';
+    document.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>startSesi({mats:[b.dataset.gq],mode:'practice',n:20}));};
+  $('#gq').oninput=draw; $('#gd').onchange=draw; draw();
 }
 
 /* ---------- performance ---------- */
@@ -524,12 +579,12 @@ function vSet(){
 function doImp(txt){try{const o=JSON.parse(txt);if(typeof o!=='object')throw 0;S=Object.assign(DEF(),o);save();toast('Data berhasil diimpor.');router();}catch(e){toast('Gagal: format JSON tidak valid.');}}
 function featTable(){
   const F=[['Dashboard dan rekomendasi','selesai'],['Study planner dan ceklist harian','selesai'],['Materi & PPT tracker','selesai'],
-   ['Bank soal 20 per materi','sebagian — 2 dari 30 materi'],['Practice mode','selesai'],['Exam mode dan simulator','selesai'],
+   ['Bank soal 20 per materi','sebagian — '+DATA.inv.filter(m=>qOf(m.k).length>=20).length+' dari '+DATA.inv.length+' materi ('+DATA.q.length+'/'+(DATA.inv.length*20)+' soal)'],['Practice mode','selesai'],['Exam mode dan simulator','selesai'],
    ['Wrong answer notebook','selesai'],['Flashcard spaced repetition','selesai'],['Tutor PBL tracker','selesai'],
-   ['Skill lab tracker','sebagian — jadwal resmi lengkap, rubrik resmi 2 dari 10'],['Performance dan weakness tracker','selesai'],
+   ['Skill lab tracker','selesai — jadwal dan 10 ceklist resmi'],['Performance dan weakness tracker','selesai'],
    ['Coverage matrix','selesai'],['Ekspor/impor backup','selesai'],
    ['Clinical case simulator','belum tersedia'],['Clinical reasoning trainer','belum tersedia'],
-   ['Medical glossary','belum tersedia'],['Concept map interaktif','belum tersedia'],['OSCE timer mode','belum tersedia'],['Sinkronisasi antar perangkat','belum tersedia']];
+   ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','belum tersedia'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat','belum tersedia']];
   return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;
 }
 

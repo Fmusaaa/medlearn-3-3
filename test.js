@@ -17,7 +17,7 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===12,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===13,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -135,15 +135,38 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
  ok('Catatan PBL tersimpan',pb.v==='uji catatan');
  ok('Tujuh step per skenario × 5 skenario',pb.n===35,pb.n);
 
- // 12. skill lab
+ // 12. skill lab + OSCE
  await go('skill');
- const sk=await pg.evaluate(()=>({n:document.querySelectorAll('#v section.card').length,ck:document.querySelectorAll('[data-sc]').length,
-   rub:document.querySelector('#v').innerText.includes('bukan standar penilaian resmi')}));
+ const sk=await pg.evaluate(()=>({n:document.querySelectorAll('#v section.card').length,
+   os:document.querySelectorAll('[data-osce]').length,
+   rub:document.querySelector('#v').innerText.includes('lembar penilaian resmi buku panduan'),
+   ck:document.querySelectorAll('.ck').length}));
  ok('Sepuluh keterampilan + panel jadwal',sk.n===11,sk.n+' seksi');
- ok('Rubrik tak resmi tetap ditandai',sk.rub);
- await pg.evaluate(()=>document.querySelector('[data-sc]').click());
+ ok('Ceklist resmi dinyatakan sumbernya',sk.rub);
+ ok('Tombol OSCE tersedia di tiap keterampilan',sk.os===10,sk.os+' tombol');
+ ok('Ceklist resmi dirender lengkap',sk.ck===154,sk.ck+' langkah');
+ await pg.evaluate(()=>document.querySelector('[data-osce]').click());
+ await new Promise(r=>setTimeout(r,300));
+ const os1=await pg.evaluate(()=>({b:document.querySelectorAll('[data-sk]').length,
+   t:!!document.querySelector('#oclk')}));
+ ok('Mode OSCE menampilkan tombol skor 0/1/2',os1.b>0&&os1.b%3===0,os1.b+' tombol');
+ ok('Timer OSCE berjalan',os1.t);
+ await pg.evaluate(()=>document.querySelector('#oall2').click());
+ await new Promise(r=>setTimeout(r,200));
+ ok('Nilai penuh terhitung 100%',await pg.evaluate(()=>document.querySelector('#v').innerText.includes('100%')));
+ await pg.evaluate(()=>document.querySelector('#ofin').click());
+ await new Promise(r=>setTimeout(r,200));
+ const ores=await pg.evaluate(()=>document.querySelector('#v').innerText);
+ ok('Hasil OSCE ditandai bukan nilai resmi',ores.includes('bukan nilai resmi dari instruktur'));
+ ok('Hasil OSCE menampilkan ringkasan langkah',ores.includes('Seluruh langkah dinilai lengkap'));
  await pg.reload({waitUntil:'networkidle0'}); await go('skill');
- ok('Ceklist skill lab tersimpan',await pg.evaluate(()=>document.querySelector('[data-sc]').checked));
+ ok('Nilai OSCE tersimpan setelah reload',await pg.evaluate(()=>document.querySelector('#v').innerText.includes('Latihan terakhir 100%')));
+
+ // 12b. glosarium
+ await go('glos');
+ const gl=await pg.evaluate(()=>({n:document.querySelectorAll('#gl details').length,
+   t:document.querySelector('#v').innerText}));
+ ok('Glosarium terisi dari bank soal',gl.n>0,gl.n+' istilah');
 
  // 13. coverage
  await go('cov');
