@@ -18,6 +18,9 @@ jiwa-pemeriksaan, jiwa-somatoform, jiwa-kepribadian, farmako-antipsi
 ## Selesai batch 8
 pa-ssp1, pa-ssp2, saraf-motorik, saraf-movement
 
+## Selesai batch 9
+saraf-kranial, saraf-mbo, rad-cns, rehab-stroke
+
 ## Antrean
 B5: saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
 B6: saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
