@@ -9,6 +9,9 @@ jiwa-pertahanan, saraf-tik, jiwa-mood, pk-lcs, saraf-stroke, mikro-bakteri
 ## Selesai batch 5
 saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
 
+## Selesai batch 6
+saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
+
 ## Antrean
 B5: saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
 B6: saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
