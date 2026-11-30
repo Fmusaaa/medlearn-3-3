@@ -27,7 +27,7 @@ B6: saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
 B7: jiwa-pemeriksaan, jiwa-somatoform, jiwa-kepribadian, farmako-antipsi
 B8: pa-ssp1, pa-ssp2, saraf-motorik, saraf-movement
 B9: saraf-kranial, saraf-mbo, rad-cns, rehab-stroke
-B10: ikm-keluarga, mikro-praktikum, mikro-imvic
+B10: ikm-keluarga, mikro-praktikum, mikro-imvic — SELESAI (580/600, 29/30 materi)
 
 ## Terblokir
 parasit-saraf — file 21 MB, konektor Drive tidak bisa mengunduh
