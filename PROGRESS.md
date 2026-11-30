@@ -12,6 +12,9 @@ saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
 ## Selesai batch 6
 saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
 
+## Selesai batch 7
+jiwa-pemeriksaan, jiwa-somatoform, jiwa-kepribadian, farmako-antipsi
+
 ## Antrean
 B5: saraf-epilepsi, jiwa-konsep, mikro-virus, farmako-antiepi
 B6: saraf-infeksi, saraf-tetanus, mikro-jamur, jiwa-cemas
