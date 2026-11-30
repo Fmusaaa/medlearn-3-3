@@ -168,6 +168,30 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
    t:document.querySelector('#v').innerText}));
  ok('Glosarium terisi dari bank soal',gl.n>0,gl.n+' istilah');
 
+ // 12c. materi: link Drive, outline, catatan
+ await go('mat');
+ const mt=await pg.evaluate(()=>({dr:[...document.querySelectorAll('#ml a[href*="drive.google.com"]')].length,
+   bad:[...document.querySelectorAll('#ml a[href*="drive.google.com"]')].filter(a=>!/\/file\/d\/[\w-]{20,}\//.test(a.href)).length}));
+ ok('Setiap materi punya tautan Drive',mt.dr===30,mt.dr+' tautan');
+ ok('Semua tautan Drive berbentuk ID file yang sah',mt.bad===0);
+ await pg.evaluate(()=>document.querySelector('[data-det="saraf-stroke"]').click());
+ await new Promise(r=>setTimeout(r,250));
+ const dt=await pg.evaluate(()=>({t:document.querySelector('#v').innerText,
+   li:document.querySelectorAll('#v ol.rec li').length,
+   dr:document.querySelector('#v a[href*="drive.google.com/file"]')?.href||'',
+   fo:!!document.querySelector('#v a[href*="drive.google.com/drive/folders"]')}));
+ ok('Detail materi memuat tautan file Drive',dt.dr.includes('1mxzjCcpEeOOowOJLZw7luOT7wfSjhKi6'));
+ ok('Detail materi memuat tautan folder departemen',dt.fo);
+ ok('Daftar isi slide dirender',dt.li===24,dt.li+' judul');
+ ok('Ringkasan materi yang sudah dibaca tampil',dt.t.includes('luxury perfusion'));
+ ok('Rekaman kuliah ikut ditautkan',dt.t.includes('Rekaman kuliah'));
+ await go('mat');
+ await pg.evaluate(()=>document.querySelector('[data-det="parasit-saraf"]').click());
+ await new Promise(r=>setTimeout(r,250));
+ const dt2=await pg.evaluate(()=>document.querySelector('#v').innerText);
+ ok('Materi tanpa ringkasan dinyatakan apa adanya',dt2.includes('Belum ada ringkasan'));
+ ok('Materi tanpa outline dinyatakan apa adanya',dt2.includes('Outline otomatis tidak tersedia'));
+
  // 13. coverage
  await go('cov');
  const cov=await pg.evaluate(()=>document.querySelector('#v').innerText);

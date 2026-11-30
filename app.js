@@ -161,16 +161,24 @@ function vMat(){
   const draw=()=>{
     const q=($('#fq').value||'').toLowerCase(), d=$('#fd').value;
     const list=DATA.inv.filter(m=>(!d||m.dep===d)&&(!q||(m.topik+' '+m.file).toLowerCase().includes(q)));
-    $('#ml').innerHTML=deps.filter(dp=>list.some(m=>m.dep===dp)).map(dp=>`<section class="card"><h2>${esc(dp)}</h2><table class="stack"><thead><tr><th>Topik</th><th>File</th><th>Ukuran</th><th>Status</th><th>Soal</th><th>Nilai</th><th></th></tr></thead><tbody>`+
+    $('#ml').innerHTML=deps.filter(dp=>list.some(m=>m.dep===dp)).map(dp=>`<section class="card"><h2>${esc(dp)}</h2><table class="stack"><thead><tr><th>Topik</th><th>File</th><th>Ukuran</th><th>Status</th><th>Soal</th><th>Nilai</th><th>Buka</th></tr></thead><tbody>`+
       list.filter(m=>m.dep===dp).map(m=>{const s=st(m.k),n=qOf(m.k).length,sc=scoreOf(m.k);
       return `<tr><td><b>${esc(m.topik)}</b></td><td class="mono">${esc(m.file)}</td><td>${m.n?m.n+' '+m.unit:'<span class="warn">belum terbaca</span>'}</td>
       <td><select class="in sm" data-ms="${m.k}">${STATUS.map((x,i)=>`<option value="${i}"${s.s==i?' selected':''}>${x}</option>`).join('')}</select></td>
       <td>${n?n+' soal':'<span class="warn">belum ada</span>'}</td><td>${sc===null?'—':sc+'%'}</td>
-      <td><a class="btn sm" href="#mat/${m.k}" data-det="${m.k}">Detail</a></td></tr>`;}).join('')+'</tbody></table></section>').join('');
+      <td><a class="btn sm" href="#mat/${m.k}" data-det="${m.k}">Detail</a> <a class="btn sm" href="${gdUrl(m.gd)}" target="_blank" rel="noopener">Drive</a></td></tr>`;}).join('')+'</tbody></table></section>').join('');
     document.querySelectorAll('[data-ms]').forEach(s=>s.onchange=()=>{const k=s.dataset.ms;S.mat[k]=Object.assign(st(k),{s:+s.value,last:today()});save();draw();});
     document.querySelectorAll('[data-det]').forEach(a=>a.onclick=e=>{e.preventDefault();detail(a.dataset.det);});
   };
   $('#fq').oninput=draw; $('#fd').onchange=draw; draw();
+}
+const gdUrl=id=>'https://drive.google.com/file/d/'+id+'/view';
+const gdFolder=id=>'https://drive.google.com/drive/folders/'+id;
+function outlineBlock(m){
+  if(!m.out||!m.out.length)
+    return `<p class="warn">Outline otomatis tidak tersedia untuk file ini${m.n?' (teks slide hampir seluruhnya berupa gambar)':' (file belum bisa diunduh lewat konektor Drive)'}. Buka langsung di Drive.</p>`;
+  return (m.thin?`<p class="warn">Sebagian besar slide materi ini berupa gambar, jadi daftar di bawah hanya memuat ${m.out.length} judul yang teksnya terbaca — bukan seluruh isi slide.</p>`:'')+
+   `<ol class="rec">${m.out.map(([pg,t])=>`<li><span class="nm">${pg}</span> ${esc(t)}</li>`).join('')}</ol>`;
 }
 function detail(k){
   const m=matOf(k),s=st(k),n=qOf(k).length,sc=scoreOf(k);
@@ -185,6 +193,13 @@ function detail(k){
   <tr><td>Terakhir dipelajari</td><td>${s.last||'—'}</td></tr>
   <tr><td>Nilai latihan</td><td>${sc===null?'belum pernah':sc+'%'}</td></tr>
   <tr><td>Bank soal</td><td>${n?n+' soal tervalidasi':'belum tersedia'}</td></tr></tbody></table>
+  <div class="row"><a class="btn pri" href="${gdUrl(m.gd)}" target="_blank" rel="noopener">Buka file di Drive</a>
+  ${m.folder?`<a class="btn" href="${gdFolder(m.folder)}" target="_blank" rel="noopener">Folder ${esc(m.dep)}</a>`:''}
+  ${(m.extra||[]).map(x=>`<a class="btn" href="${gdUrl(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div>
+  ${m.note?`<h3>Ringkasan isi materi</h3><p>${esc(m.note)}</p><p class="muted">Ringkasan ini disusun dari isi slide saat menyusun bank soal materi ini.</p>`:
+    '<h3>Ringkasan isi materi</h3><p class="warn">Belum ada ringkasan untuk materi ini. Ringkasan baru ditulis setelah seluruh slidenya dibaca untuk menyusun bank soal, supaya isinya tidak dikarang.</p>'}
+  <h3>Daftar isi slide${m.n?` (${m.n} ${esc(m.unit)})`:''}</h3>
+  ${outlineBlock(m)}
   <h3>Tingkat pemahaman sendiri</h3><div class="row">${[1,2,3,4,5].map(i=>`<button class="btn sm${s.paham==i?' pri':''}" data-p="${i}">${i}</button>`).join('')}</div>
   <h3>Catatan</h3><textarea class="in ta" id="nt" placeholder="Catatan belajar untuk materi ini…">${esc(S.notes[k]||'')}</textarea>
   <div class="row">${n?`<button class="btn pri" id="lat">Latihan ${n} soal</button><button class="btn" id="fcb">Flashcard materi ini</button>`:'<span class="warn">Bank soal materi ini belum dibuat.</span>'}</div></section>`;
