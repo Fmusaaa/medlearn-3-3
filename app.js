@@ -1,0 +1,544 @@
+/* MEDLEARN 3.3 — logika aplikasi. Semua progres disimpan di localStorage browser ini. */
+const K='ml33.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+let DATA={inv:[],q:[]}, S=null;
+
+const DEF=()=>({
+  uam:'', mat:{}, att:[], wrong:[], fc:{}, pbl:{}, skill:{}, plan:{}, notes:{}, lastBackup:''
+});
+function load(){ try{const r=localStorage.getItem(K); S=r?Object.assign(DEF(),JSON.parse(r)):DEF();}catch(e){S=DEF();} }
+function save(){ try{localStorage.setItem(K,JSON.stringify(S));}catch(e){toast('Gagal menyimpan ke browser ini.');} }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* ---------- data statis dari dokumen resmi ---------- */
+const TUTOR=[
+ {n:1,j:'Nyeri kepala',s1:'30 Nov 2026',s2:'2 Des 2026',t1:'drg. Muhammad Noer Arief, MHPE',t2:'Imam Arif Mindiono, S.Ked, M.Kes, AIFO-K'},
+ {n:2,j:'Berdiam diri dan bunuh diri',s1:'7 Des 2026',s2:'9 Des 2026',t1:'Dr. Siti Maisyaroh Bakti P, S.KM., M.Kes',t2:'drg. Muhammad Noer Arief, MHPE'},
+ {n:3,j:'Lemah separuh badan',s1:'14 Des 2026',s2:'16 Des 2026',t1:'Imam Arif Mindiono, S.Ked, M.Kes, AIFO-K',t2:'dr. Ratna Widyaningrum, S.Ked., M.H'},
+ {n:4,j:'Sering marah dan bicara sendiri',s1:'21 Des 2026',s2:'23 Des 2026',t1:'dr. Shaktana Kusumaningrat, M.Biomed',t2:'dr. Dian Inayati, M.Kes'},
+ {n:5,j:'Penurunan kesadaran',s1:'28 Des 2026',s2:'30 Des 2026',t1:'dr. Ahmad Muhyi, M.Biomed',t2:'dr. Syarifah Zahra, M.Gz'}];
+const SK_TEKS={
+ 1:'Seorang mahasiswi, 21 tahun, dibawa ke IGD dengan keluhan nyeri kepala. Nyeri kepala dirasakan berulang 6-7 kali dalam beberapa hari ini, setiap serangan berlangsung selama 4–6 jam. Nyeri dirasakan unilateral, dengan kualitas berdenyut, dan intensitas sedang atau berat. Nyeri dirasakan makin sering terutama saat menjelang ujian. Penderita juga merasakan mual, fotofobia dan fonofobia. Pada pemeriksaan fisik didapatkan Keadaan umum tampak sakit berat, GCS E4M6V5, NPRS 7-8. Tensi 130/80 mmHg. Nadi 100 x/mnt RR 20 x/mnt, suhu 36,5 °C. Riwayat hipertensi dan Diabetes Mellitus disangkal.',
+ 2:'Seorang pria berusia 30 tahun dibawa keluarganya ke Poli Jiwa karena dalam seminggu terakhir hanya berdiam diri di kamar dan tidak mau bicara. Pasien merasakan mudah lelah meskipun tanpa aktivitas dan tidak minat melakukan aktivitas meskipun hobinya. Pasien beberapa ingin melakukan bunuh diri namun bisa digagalkan oleh keluarganya. Berdasarkan keterangan keluarga pasien mengalami gejala tersebut setelah dinyatakan tidak lolos dari pekerjaan yang diminati. Pada hasil pemeriksaan psikiatri ditemukan mood hipotim, afek terbatas, delusi (-), halusinasi (-).',
+ 3:'Seorang laki-laki 54 tahun dibawa ke dokter praktek swasta karena tiba-tiba mengalami lemah separuh badan kiri dengan mulut mencong ke kanan 2 jam sebelum masuk rumah sakit. Sebelumnya pasien mengeluh nyeri kepala dan muntah-muntah. Beberapa saat setelah mengalami lemah separuh badan, penderita sulit diajak komunikasi dan kelihatan mengantuk. Pasien selama ini mempunyai riwayat darah tinggi dan penyakit kolesterol namun tidak rutin berobat. Pada pemeriksaan fisik kesadaran somnolen, TD 150/90 mmHg, Nadi 110 kali/menit kuat reguler, RR 24 kali/menit. Suhu 36,7 °C, saturasi O2 98%. Pada pemeriksaan fisik ditemukan hemiparese sinistra.',
+ 4:'Pasien laki-laki usia 35 tahun sejak 6 bulan terakhir sering marah-marah di rumah pada istri dan anaknya, hingga membanting barang-barang, serta menuduh istrinya ingin meracuninya. Saat ini ia pun sering tidak mau mandi dan berganti pakaian dan sudah tidak mau lagi pergi ke pasar, tempat selama ini ia berjualan, karena menurutnya ada orang-orang jahat yang ingin membunuhnya. Sejak 3 bulan terakhir ini, istrinya sering memergokinya tengah bicara sendiri di kamar, dan belakangan ini semakin sering. Sebelumnya pasien memang sering berprasangka buruk terhadap orang lain dan mudah curiga, namun tidak pernah sampai menuduh istrinya sendiri ingin membunuhnya, ia juga orang yang suka menyendiri. Tidak ada keluarga menderita penyakit serupa. Dari hasil pemeriksaan psikiatri didapatkan: tought of echo, waham kejar, halusinasi auditorial.',
+ 5:'Seorang laki-laki umur 25 tahun datang ke rumah sakit diantar keluarganya karena tidak sadarkan diri. Berdasarkan keterangan dari keluarga pasien menderita demam, nyeri kepala dan muntah. Memiliki riwayat kejang demam saat berusia 4 tahun. Pada pemeriksaan fisik ditemukan Tensi 120/80 mmHg. Nadi 100 x/mnt RR 20 x/mnt, suhu 38 °C, kesadaran E3M5V4, pemeriksaan kaku kuduk (+). Dokter menduga mengalami infeksi pada susunan saraf pusat dan untuk menegakkan diagnosa diambil sampel cairan serebrospinal.'};
+const JUMPS=['Klarifikasi istilah dan konsep','Identifikasi dan penetapan masalah','Brainstorming dan identifikasi potensi solusi','Menginventarisasi hasil langkah 3 (peta konsep)','Merumuskan sasaran pembelajaran (LO)','Mengumpulkan informasi tambahan (belajar mandiri)','Sintesis dan pengujian informasi'];
+const SKILLS=[
+ {k:'s1',n:'Wawancara psikiatri',h:24,t:'Memperoleh informasi kondisi dan riwayat psikiatrik pasien melalui wawancara; mengidentifikasi psikopatologi dari penampilan umum, emosi-afek, pikiran, dan motorik-perilaku.'},
+ {k:'s2',n:'Pemeriksaan status psikiatri',h:29,t:'Menilai status mental pasien secara sistematis.'},
+ {k:'s3',n:'Pemeriksaan patriks dan kontrapatriks',h:37,t:'Menilai kelainan sendi sakroiliaka dan koksae.'},
+ {k:'s4',n:'Pemeriksaan kesadaran pada psikiatri',h:41,t:'Menilai kesadaran secara kualitatif dan kuantitatif, termasuk uji orientasi.'},
+ {k:'s5',n:'Pemeriksaan sensorik',h:47,t:'Menilai rasa raba, nyeri, suhu, rasa gerak dan posisi, getar, serta sensibilitas diskriminasi.'},
+ {k:'s6',n:'Pemeriksaan refleks fisiologis',h:56,t:'Mengevaluasi refleks fisiologis tubuh dan mendeteksi gangguan.'},
+ {k:'s7',n:'Pemeriksaan refleks patologis 1',h:63,t:'Mendeteksi refleks patologis (a.l. Hoffman, Tromner).'},
+ {k:'s8',n:'Pemeriksaan refleks patologis 2',h:69,t:'Mendeteksi refleks patologis kelompok kedua (a.l. Babinski dan kelompoknya).'},
+ {k:'s9',n:'Pemeriksaan rangsang meningeal',h:76,t:'Menilai tanda rangsang meningeal: kaku kuduk, Brudzinski I dan II, Kernig, Laseque.',
+  c:['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan pemeriksaan dan meminta persetujuan','Melakukan cuci tangan sebelum pemeriksaan','Melakukan pemeriksaan kaku kuduk','Melakukan pemeriksaan Brudzinski I','Melakukan pemeriksaan Brudzinski II','Melakukan pemeriksaan Kernig','Melakukan pemeriksaan Laseque','Melakukan interpretasi hasil pemeriksaan','Melakukan cuci tangan setelah pemeriksaan','Mengakhiri sesi, mengucapkan terima kasih dan salam'],cs:'resmi'},
+ {k:'s10',n:'Pemeriksaan motorik',h:81,t:'Menilai postur dan habitus, gerakan involunter, tonus otot, dan kekuatan otot.',
+  c:['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan pemeriksaan dan meminta persetujuan','Melakukan cuci tangan sebelum pemeriksaan','Meminta pasien berdiri dengan santai','Mengamati bentuk tubuh dan ada tidaknya gerakan involunter','Melakukan pemeriksaan tonus otot','Melakukan pemeriksaan kekuatan otot','Melakukan interpretasi hasil pemeriksaan','Melakukan cuci tangan setelah pemeriksaan','Mengakhiri sesi, mengucapkan terima kasih dan salam'],cs:'resmi'}];
+const SKILLAB=[
+ ['2026-12-04','08.50-11.20','Pemeriksaan sensorik','dr. Yustiana Arie Suwanto, M.Biomed, SpMK','s5'],
+ ['2026-12-04','14.40-17.10','Anamnesa psikiatri','dr. Syarifah Zahra, M.Gz','s1'],
+ ['2026-12-11','08.50-11.20','Pemeriksaan status psikiatri','dr. Sri Mastuti, M.Biomed','s2'],
+ ['2026-12-11','14.40-17.10','Pemeriksaan patriks dan kontrapatriks','dr. Ahmad Muhyi, M.Biomed','s3'],
+ ['2026-12-18','08.50-11.20','Pemeriksaan kesadaran pada psikiatri','Dr. dr. Nurul Ummu Rofiah, MH, Sp FM','s4'],
+ ['2026-12-18','14.40-17.10','Pemeriksaan motorik','dr. Penggalih Mahardika Herlambang, M.Kom','s10'],
+ ['2026-12-22','13.50-16.20','Pemeriksaan refleks fisiologis','dr. Widi Fatmawati, Sp OG','s6'],
+ ['2026-12-24','10.30-13.00','Pemeriksaan refleks patologis 1','dr. Aslani Thereestiana Sari, Sp P, M.Kes','s7'],
+ ['2026-12-29','13.50-16.20','Pemeriksaan refleks patologis 2','dr. Ratna Widyaningrum, S.Ked., M.H','s8'],
+ ['2026-12-31','10.30-13.00','Pemeriksaan rangsang meningeal','Dr. dr. Rinna Dwi Lestari, SH, MH, MARS, Sp.KFR','s9']];
+const slOn=ds=>SKILLAB.filter(x=>x[0]===ds);
+const slOf=k=>SKILLAB.find(x=>x[4]===k);
+const ERRK=['Tidak memahami konsep','Salah mengingat fakta','Salah membaca soal','Bingung membedakan diagnosis','Salah memahami mekanisme','Kurang teliti','Menebak jawaban'];
+const STATUS=['Belum dipelajari','Sedang dipelajari','Sudah dipelajari','Perlu diulang','Dikuasai'];
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const RUTIN={1:['Tutorial sesi 1 (14.40–16.20)','Catat rumusan masalah dan brainstorming','Tetapkan learning objective','Susun rencana belajar mandiri'],
+ 2:['Belajar mandiri menjawab LO','Baca PPT dan referensi','Buat catatan','Siapkan materi untuk tutor kedua'],
+ 3:['Tutorial sesi 2 (14.40–16.20)','Presentasi hasil belajar mandiri','Diskusi dan evaluasi','Catat koreksi tutor'],
+ 4:['Review materi kuliah minggu ini','Persiapan skill lab','Pelajari prosedur dan ceklist'],
+ 5:['Skill lab pagi (08.50–11.20)','Skill lab siang (13.00–15.30)','Evaluasi keterampilan dan catat kesalahan'],
+ 6:['Review materi mingguan','Latihan soal','Active recall'],
+ 0:['Review ringan','Persiapan minggu depan','Istirahat']};
+const WEEKS=[['2026-11-30',1],['2026-12-07',2],['2026-12-14',3],['2026-12-21',4],['2026-12-28',5]];
+
+/* ---------- util ---------- */
+const matOf=k=>DATA.inv.find(m=>m.k===k);
+const st=k=>S.mat[k]||{s:0,paham:0,catatan:0,last:''};
+const qOf=k=>DATA.q.filter(q=>q.m===k);
+const today=()=>new Date().toISOString().slice(0,10);
+function dstr(d){return d.toISOString().slice(0,10);}
+function fmt(ds){const d=new Date(ds+'T00:00:00');return HARI[d.getDay()]+', '+d.getDate()+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]+' '+d.getFullYear();}
+function scoreOf(k){const a=S.att.filter(x=>x.mats.includes(k));if(!a.length)return null;
+  let b=0,t=0;a.forEach(x=>x.items.forEach(i=>{if(i.m===k){t++;if(i.ok)b++;}}));return t?Math.round(b/t*100):null;}
+function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok)b++;}));return{b,t,p:t?Math.round(b/t*100):0};}
+function daysLeft(){if(!S.uam)return null;const d=Math.ceil((new Date(S.uam+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
+
+/* ---------- navigasi ---------- */
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',skill:'Skill Lab',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+function go(p){location.hash=p;}
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,skill:vSkill,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
+  $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
+
+/* ---------- dashboard ---------- */
+function rec(){
+  const out=[];const d=new Date();const dow=d.getDay();
+  const wk=WEEKS.filter(w=>w[0]<=today()).pop();
+  const sk=wk?wk[1]:null;
+  if(sk&&(dow===1||dow===2)) out.push(`Siapkan tutorial Skenario ${sk} (${TUTOR[sk-1].j}): isi Step 1–5 di halaman Tutorial PBL.`);
+  if(sk&&dow===3) out.push(`Tutorial sesi 2 Skenario ${sk} hari ini. Bawa jawaban Step 6 dengan referensi.`);
+  const bsk=new Date(); bsk.setDate(bsk.getDate()+1);
+  const sl=slOn(dstr(bsk)); if(sl.length) out.push(`Besok skill lab: ${sl.map(x=>x[2]).join(' dan ')}. Baca prosedur dan ceklist di halaman Skill Lab.`);
+  const slh=slOn(today()); if(slh.length) out.push(`Hari ini skill lab ${slh.map(x=>x[2]+' ('+x[1]+')').join(' dan ')}.`);
+  const belum=DATA.inv.filter(m=>qOf(m.k).length&&st(m.k).s===0);
+  if(belum.length) out.push(`Mulai materi yang belum dibuka: ${belum.slice(0,2).map(m=>m.topik).join(', ')}.`);
+  const low=DATA.inv.map(m=>({m,s:scoreOf(m.k)})).filter(x=>x.s!==null&&x.s<70).sort((a,b)=>a.s-b.s);
+  if(low.length) out.push(`Nilai latihan rendah di ${low[0].m.topik} (${low[0].s}%). Ulangi materinya lalu kerjakan ulang soalnya.`);
+  if(S.wrong.length>=5) out.push(`Ada ${S.wrong.length} soal yang pernah salah. Kerjakan ulang lewat Exam Simulator mode "soal pernah salah".`);
+  const due=fcDue().length; if(due) out.push(`${due} flashcard jatuh tempo untuk diulang hari ini.`);
+  const dl=daysLeft();
+  if(dl!==null&&dl<=10&&dl>=0) out.push(`UAM tinggal ${dl} hari. Prioritaskan materi berstatus "Perlu diulang".`);
+  if(!out.length) out.push('Belum ada data cukup. Mulai dari Materi & PPT Tracker, lalu kerjakan latihan soalnya.');
+  return out.slice(0,4);
+}
+function vDash(){
+  const dl=daysLeft(), a=allScore();
+  const sel=DATA.inv.filter(m=>qOf(m.k).length);
+  const dipelajari=DATA.inv.filter(m=>st(m.k).s>=2).length;
+  const h=`
+  <div class="grid4">
+    ${card('Hari ini',fmt(today()),'')}
+    ${card('UAM', dl===null?'—':(dl>=0?dl+' hari lagi':'sudah lewat'), S.uam?fmt(S.uam):'Tanggal belum diisi (Settings)')}
+    ${card('Materi dipelajari',dipelajari+' / '+DATA.inv.length,'status ≥ Sudah dipelajari')}
+    ${card('Akurasi latihan',a.t?a.p+'%':'—',a.t?a.b+' benar dari '+a.t+' soal':'belum ada percobaan')}
+  </div>
+  <section class="card"><h2>Prioritas belajar hari ini</h2><ol class="rec">${rec().map(r=>`<li>${esc(r)}</li>`).join('')}</ol></section>
+  <div class="two">
+  <section class="card"><h2>Jadwal pekan ini</h2>${weekTable()}</section>
+  <section class="card"><h2>Status bank soal</h2>
+    <p class="muted">Bank soal dibangun bertahap. Baru <b>${sel.length} dari ${DATA.inv.length}</b> materi yang punya 20 soal tervalidasi (${DATA.q.length} dari ${DATA.inv.length*20} soal).</p>
+    <div class="bar"><i style="width:${Math.round(DATA.q.length/(DATA.inv.length*20)*100)}%"></i></div>
+    <p class="muted">Materi siap dilatih: ${sel.map(m=>esc(m.topik)).join(', ')||'—'}.</p>
+    <a class="btn" href="#cov">Lihat coverage matrix</a></section>
+  </div>`;
+  $('#v').innerHTML=h;
+}
+const card=(l,v,s)=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b><i>${esc(s||'')}</i></div>`;
+function weekTable(){
+  const t=new Date(); const mon=new Date(t); mon.setDate(t.getDate()-((t.getDay()+6)%7));
+  let r='<table class="stack"><thead><tr><th>Hari</th><th>Tanggal</th><th>Kegiatan</th></tr></thead><tbody>';
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=dstr(d);
+    const tut=TUTOR.find(x=>parseDate(x.s1)===ds||parseDate(x.s2)===ds);
+    let li=(RUTIN[d.getDay()]||[]).slice();
+    if(tut)li=[`Skenario ${tut.n}: ${tut.j} — ${parseDate(tut.s1)===ds?tut.t1:tut.t2}`].concat(li.slice(1));
+    const sl=slOn(ds); if(sl.length)li=sl.map(x=>`Skill lab ${x[1]}: ${x[2]} — ${x[3]}`).concat(li.filter(x=>!/Skill lab/.test(x)));
+    r+=`<tr${ds===today()?' class="now"':''}><td>${HARI[d.getDay()]}</td><td>${d.getDate()}/${d.getMonth()+1}</td><td>${li.map(x=>esc(x)).join('<br>')}</td></tr>`;}
+  return r+'</tbody></table>';
+}
+function parseDate(s){const M={'Nov':'11','Des':'12','Jan':'01'};const p=s.split(' ');return p[2]+'-'+M[p[1]]+'-'+String(p[0]).padStart(2,'0');}
+
+/* ---------- planner ---------- */
+function vPlan(){
+  let h=`<section class="card"><h2>Kalender modul</h2><p class="muted">Jadwal tutorial dan tutor diambil dari "JADWAL TUTORIAL MODUL 3.3 KELAS B". Jam tutorial, skill lab, praktikum, dan pleno dari matriks pembelajaran Kelas B di buku panduan. Jadwal skill lab diambil dari "JADWAL SKILLAB KELAS B MODUL 3.3" untuk Kelompok 5B; sebagian sesi jatuh pada Selasa dan Kamis, bukan Jumat.</p></section>`;
+  WEEKS.forEach(([start,n])=>{
+    const t=TUTOR[n-1];
+    h+=`<section class="card"><h2>Minggu ${n} — Skenario ${n}: ${esc(t.j)}</h2><table class="stack"><thead><tr><th>Hari</th><th>Tanggal</th><th>Agenda</th><th>Selesai</th></tr></thead><tbody>`;
+    for(let i=0;i<7;i++){
+      const d=new Date(start+'T00:00:00'); d.setDate(d.getDate()+i); const ds=dstr(d);
+      let ag=(RUTIN[d.getDay()]||[]).slice();
+      if(d.getDay()===1) ag[0]=`Tutorial sesi 1 (14.40–16.20) — ${t.t1}`;
+      if(d.getDay()===3) ag[0]=`Tutorial sesi 2 (14.40–16.20) — ${t.t2}`;
+      const sl=slOn(ds);
+      if(sl.length) ag=sl.map(x=>`Skill lab ${x[1]}: ${x[2]} — ${x[3]}`).concat(['Evaluasi keterampilan dan catat kesalahan']);
+      else if(d.getDay()===5) ag=['Tidak ada skill lab terjadwal','Review materi dan latihan soal'];
+      if((d.getDay()===2||d.getDay()===4)&&!sl.length) ag=ag.concat(['Praktikum bila dijadwalkan (10.30–13.00)']);
+      if(d.getDay()===6) ag=['Pleno (08.00–09.40)'].concat(ag);
+      h+=`<tr${ds===today()?' class="now"':''}><td>${HARI[d.getDay()]}</td><td>${d.getDate()}/${d.getMonth()+1}</td><td>${ag.map((x,j)=>`<label class="ck"><input type="checkbox" data-plan="${ds}|${j}"${(S.plan[ds+'|'+j]?' checked':'')}> ${esc(x)}</label>`).join('')}</td><td class="tr">${ag.filter((x,j)=>S.plan[ds+'|'+j]).length}/${ag.length}</td></tr>`;
+    }
+    h+='</tbody></table></section>';
+  });
+  h+=`<section class="card"><h2>Target belajar mandiri</h2><p class="muted">Target maksimal 3 jam per hari. Pada hari dengan tutorial dan skill lab, cukup kerjakan agenda di atas tanpa menambah jam belajar.</p></section>`;
+  $('#v').innerHTML=h;
+  document.querySelectorAll('[data-plan]').forEach(c=>c.onchange=()=>{S.plan[c.dataset.plan]=c.checked;save();vPlan();});
+}
+
+/* ---------- materi ---------- */
+function vMat(){
+  const deps=[...new Set(DATA.inv.map(m=>m.dep))];
+  let h=`<section class="card"><h2>Inventaris materi</h2><p class="muted">${DATA.inv.length} file dari folder Drive "3.3", dikelompokkan per departemen dan dicocokkan dengan daftar materi kuliah di buku panduan.</p>
+  <div class="row"><input id="fq" placeholder="Cari topik atau nama file…" class="in"><select id="fd" class="in"><option value="">Semua departemen</option>${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div></section><div id="ml"></div>`;
+  $('#v').innerHTML=h;
+  const draw=()=>{
+    const q=($('#fq').value||'').toLowerCase(), d=$('#fd').value;
+    const list=DATA.inv.filter(m=>(!d||m.dep===d)&&(!q||(m.topik+' '+m.file).toLowerCase().includes(q)));
+    $('#ml').innerHTML=deps.filter(dp=>list.some(m=>m.dep===dp)).map(dp=>`<section class="card"><h2>${esc(dp)}</h2><table class="stack"><thead><tr><th>Topik</th><th>File</th><th>Ukuran</th><th>Status</th><th>Soal</th><th>Nilai</th><th></th></tr></thead><tbody>`+
+      list.filter(m=>m.dep===dp).map(m=>{const s=st(m.k),n=qOf(m.k).length,sc=scoreOf(m.k);
+      return `<tr><td><b>${esc(m.topik)}</b></td><td class="mono">${esc(m.file)}</td><td>${m.n?m.n+' '+m.unit:'<span class="warn">belum terbaca</span>'}</td>
+      <td><select class="in sm" data-ms="${m.k}">${STATUS.map((x,i)=>`<option value="${i}"${s.s==i?' selected':''}>${x}</option>`).join('')}</select></td>
+      <td>${n?n+' soal':'<span class="warn">belum ada</span>'}</td><td>${sc===null?'—':sc+'%'}</td>
+      <td><a class="btn sm" href="#mat/${m.k}" data-det="${m.k}">Detail</a></td></tr>`;}).join('')+'</tbody></table></section>').join('');
+    document.querySelectorAll('[data-ms]').forEach(s=>s.onchange=()=>{const k=s.dataset.ms;S.mat[k]=Object.assign(st(k),{s:+s.value,last:today()});save();draw();});
+    document.querySelectorAll('[data-det]').forEach(a=>a.onclick=e=>{e.preventDefault();detail(a.dataset.det);});
+  };
+  $('#fq').oninput=draw; $('#fd').onchange=draw; draw();
+}
+function detail(k){
+  const m=matOf(k),s=st(k),n=qOf(k).length,sc=scoreOf(k);
+  const skn=m.sk.map(x=>`Skenario ${x}: ${TUTOR[x-1].j}`);
+  $('#v').innerHTML=`<section class="card"><a class="btn sm" id="bk">← Kembali</a><h2>${esc(m.topik)}</h2>
+  <p class="mono muted">${esc(m.file)}</p>
+  <table class="stack"><tbody>
+  <tr><td>Departemen</td><td>${esc(m.dep)}</td></tr>
+  <tr><td>Jumlah ${m.unit}</td><td>${m.n||'belum terbaca di sini'}</td></tr>
+  <tr><td>Terkait skenario</td><td>${skn.length?esc(skn.join(' · ')):'tidak dipetakan ke skenario tertentu'}</td></tr>
+  <tr><td>Status</td><td>${STATUS[s.s]}</td></tr>
+  <tr><td>Terakhir dipelajari</td><td>${s.last||'—'}</td></tr>
+  <tr><td>Nilai latihan</td><td>${sc===null?'belum pernah':sc+'%'}</td></tr>
+  <tr><td>Bank soal</td><td>${n?n+' soal tervalidasi':'belum tersedia'}</td></tr></tbody></table>
+  <h3>Tingkat pemahaman sendiri</h3><div class="row">${[1,2,3,4,5].map(i=>`<button class="btn sm${s.paham==i?' pri':''}" data-p="${i}">${i}</button>`).join('')}</div>
+  <h3>Catatan</h3><textarea class="in ta" id="nt" placeholder="Catatan belajar untuk materi ini…">${esc(S.notes[k]||'')}</textarea>
+  <div class="row">${n?`<button class="btn pri" id="lat">Latihan ${n} soal</button><button class="btn" id="fcb">Flashcard materi ini</button>`:'<span class="warn">Bank soal materi ini belum dibuat.</span>'}</div></section>`;
+  $('#bk').onclick=()=>vMat();
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mat[k]=Object.assign(st(k),{paham:+b.dataset.p});save();detail(k);});
+  $('#nt').onchange=e=>{S.notes[k]=e.target.value;S.mat[k]=Object.assign(st(k),{catatan:e.target.value?1:0});save();toast('Catatan disimpan.');};
+  if(n){$('#lat').onclick=()=>startSesi({mats:[k],mode:'practice',n:qOf(k).length});$('#fcb').onclick=()=>{go('fc');setTimeout(()=>{$('#fcm').value=k;$('#fcm').onchange();},50);};}
+}
+
+/* ---------- bank soal (practice) ---------- */
+let SES=null;
+function vBank(){
+  const sel=DATA.inv.filter(m=>qOf(m.k).length);
+  $('#v').innerHTML=`<section class="card"><h2>Latihan per materi</h2>
+  <p class="muted">Mode latihan menampilkan satu soal, memberi umpan balik langsung beserta pembahasan dan alasan tiap opsi lain salah.</p>
+  ${sel.length?`<table class="stack"><thead><tr><th>Materi</th><th>Soal</th><th>Nilai terakhir</th><th></th></tr></thead><tbody>${sel.map(m=>{const sc=scoreOf(m.k);return `<tr><td><b>${esc(m.topik)}</b><br><span class="muted">${esc(m.dep)}</span></td><td>${qOf(m.k).length}</td><td>${sc===null?'—':sc+'%'}</td><td><button class="btn pri sm" data-go="${m.k}">Mulai</button></td></tr>`;}).join('')}</tbody></table>`:'<p class="warn">Belum ada materi dengan bank soal.</p>'}
+  </section>
+  <section class="card"><h2>Materi yang belum punya soal</h2><p class="muted">${DATA.inv.filter(m=>!qOf(m.k).length).map(m=>esc(m.topik)).join(' · ')}</p></section>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startSesi({mats:[b.dataset.go],mode:'practice',n:qOf(b.dataset.go).length}));
+}
+function pick(opt){
+  let pool=DATA.q.slice();
+  if(opt.mats&&opt.mats.length) pool=pool.filter(q=>opt.mats.includes(q.m));
+  if(opt.dep) pool=pool.filter(q=>matOf(q.m).dep===opt.dep);
+  if(opt.sk) pool=pool.filter(q=>matOf(q.m).sk.includes(+opt.sk));
+  if(opt.diff) pool=pool.filter(q=>q.diff===opt.diff);
+  if(opt.only==='wrong'){const ids=new Set(S.wrong.map(w=>w.id));pool=pool.filter(q=>ids.has(q.id));}
+  if(opt.only==='new'){const done=new Set();S.att.forEach(a=>a.items.forEach(i=>done.add(i.id)));pool=pool.filter(q=>!done.has(q.id));}
+  if(opt.only==='hard') pool=pool.filter(q=>q.diff==='sulit');
+  pool=pool.slice(); for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,opt.n||20);
+}
+function startSesi(opt){
+  const qs=pick(opt);
+  if(!qs.length){toast('Tidak ada soal yang cocok dengan filter itu.');return;}
+  SES={mode:opt.mode,qs,i:0,ans:Array(qs.length).fill(null),flag:Array(qs.length).fill(false),t0:Date.now(),timer:opt.timer||0,label:opt.label||''};
+  SES.ord=qs.map(q=>{const o=q.opts.map((t,i)=>({t,i,wn:q.whyNot[i]}));for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]];}return o;});
+  renderQ();
+}
+function renderQ(){
+  const s=SES,q=s.qs[s.i],o=s.ord[s.i],a=s.ans[s.i];
+  const m=matOf(q.m);
+  let h=`<section class="card quiz">
+   <div class="qhead"><span>${esc(s.label||m.topik)} · soal ${s.i+1}/${s.qs.length}</span>
+   <span>${s.mode==='exam'?`<b id="clk"></b> · `:''}<span class="tag">${q.diff}</span> <span class="tag">${q.cat}</span></span></div>
+   <p class="stem">${esc(q.stem)}</p>
+   <div class="opts">${o.map((x,i)=>{
+     let cls='';
+     if(s.mode==='practice'&&a!==null){ if(x.i===q.ans)cls=' ok'; else if(i===a)cls=' no'; }
+     else if(a===i)cls=' sel';
+     return `<button class="opt${cls}" data-o="${i}"${s.mode==='practice'&&a!==null?' disabled':''}><b>${'ABCDE'[i]}</b> ${esc(x.t)}</button>`;}).join('')}</div>`;
+  if(s.mode==='practice'&&a!==null){
+    const benar=o[a].i===q.ans;
+    h+=`<div class="fb ${benar?'good':'bad'}"><b>${benar?'Benar.':'Belum tepat.'}</b> Kunci: ${'ABCDE'[o.findIndex(x=>x.i===q.ans)]}.
+    <p>${esc(q.why)}</p>
+    <details><summary>Mengapa opsi lain salah</summary><ul>${o.map((x,i)=>x.i===q.ans?'':`<li><b>${'ABCDE'[i]}</b> ${esc(x.wn)}</li>`).join('')}</ul></details>
+    <p class="muted">Konsep: ${esc(q.concept)} · Sumber: ${esc(m.file)}, ${esc(q.ref)}${q.enrich?' · <i>Pengayaan: '+esc(q.enrich)+'</i>':''}</p></div>`;
+  }
+  h+=`<div class="qnav">
+    <button class="btn" id="prev"${s.i?'':' disabled'}>Sebelumnya</button>
+    ${s.mode==='exam'?`<button class="btn${s.flag[s.i]?' pri':''}" id="flag">${s.flag[s.i]?'Ditandai':'Tandai'}</button>`:''}
+    <button class="btn" id="next"${s.i<s.qs.length-1?'':' disabled'}>Berikutnya</button>
+    <button class="btn pri" id="fin">Selesai & nilai</button></div>`;
+  if(s.mode==='exam'){h+=`<div class="pal">${s.qs.map((_,i)=>`<button class="pb${i===s.i?' cur':''}${s.ans[i]!==null?' done':''}${s.flag[i]?' fl':''}" data-j="${i}">${i+1}</button>`).join('')}</div>
+   <p class="muted">Kunci jawaban tidak ditampilkan sampai ujian diserahkan.</p>`;}
+  h+='</section>';
+  $('#v').innerHTML=h;
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{s.ans[s.i]=+b.dataset.o;
+    if(s.mode==='practice')renderQ(); else {renderQ();}});
+  $('#prev').onclick=()=>{s.i--;renderQ();};
+  $('#next').onclick=()=>{s.i++;renderQ();};
+  $('#fin').onclick=()=>finish();
+  if(s.mode==='exam'){ $('#flag').onclick=()=>{s.flag[s.i]=!s.flag[s.i];renderQ();};
+    document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{s.i=+b.dataset.j;renderQ();});
+    tick(); }
+}
+function tick(){ if(!SES||SES.mode!=='exam')return; const el=$('#clk'); if(!el)return;
+  const sec=Math.floor((Date.now()-SES.t0)/1000); el.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  clearTimeout(SES._k); SES._k=setTimeout(tick,1000); }
+function finish(){
+  const s=SES; const un=s.ans.filter(a=>a===null).length;
+  if(un&&!confirm(`${un} soal belum dijawab. Tetap serahkan?`))return;
+  const items=s.qs.map((q,i)=>{const sel=s.ans[i];const ok=sel!==null&&s.ord[i][sel].i===q.ans;
+    return {id:q.id,m:q.m,ok,sel:sel===null?null:s.ord[i][sel].i};});
+  const att={d:new Date().toISOString(),label:s.label||matOf(s.qs[0].m).topik,mode:s.mode,
+    mats:[...new Set(s.qs.map(q=>q.m))],items,sec:Math.round((Date.now()-s.t0)/1000)};
+  S.att.push(att);
+  items.forEach((it,i)=>{ const q=s.qs[i];
+    if(!it.ok){ const ex=S.wrong.find(w=>w.id===q.id);
+      const rec={id:q.id,m:q.m,d:today(),sel:it.sel,n:(ex?ex.n+1:1),why:ex?ex.why:''};
+      if(ex)Object.assign(ex,rec); else S.wrong.push(rec); }
+    else { const j=S.wrong.findIndex(w=>w.id===q.id); if(j>=0)S.wrong[j].fixed=today(); }});
+  save(); result(att,s);
+}
+function result(att,s){
+  const b=att.items.filter(i=>i.ok).length,t=att.items.length,p=Math.round(b/t*100);
+  let h=`<section class="card"><h2>Hasil: ${esc(att.label)}</h2>
+  <div class="grid4">${card('Nilai',p+'%','')}${card('Benar',b+' / '+t,'')}${card('Waktu',Math.floor(att.sec/60)+'m '+att.sec%60+'s','')}${card('Rata-rata/soal',Math.round(att.sec/t)+' detik','')}</div>
+  <h3>Pembahasan</h3>`;
+  s.qs.forEach((q,i)=>{const it=att.items[i],o=s.ord[i],ki=o.findIndex(x=>x.i===q.ans);
+    h+=`<details class="rev ${it.ok?'good':'bad'}"><summary>${i+1}. ${it.ok?'Benar':'Salah'} — ${esc(q.concept)}</summary>
+    <p class="stem">${esc(q.stem)}</p><ul class="rl">${o.map((x,j)=>`<li class="${x.i===q.ans?'ok':''}${it.sel===x.i&&!it.ok?' no':''}"><b>${'ABCDE'[j]}</b> ${esc(x.t)}${x.i===q.ans?' <span class="tag">kunci</span>':''}</li>`).join('')}</ul>
+    <p>${esc(q.why)}</p><ul>${o.map((x,j)=>x.i===q.ans?'':`<li><b>${'ABCDE'[j]}</b> ${esc(x.wn)}</li>`).join('')}</ul>
+    <p class="muted">${esc(matOf(q.m).file)}, ${esc(q.ref)} · ${q.diff}${q.enrich?' · Pengayaan: '+esc(q.enrich):''}</p></details>`;});
+  const wrongHere=att.items.filter(i=>!i.ok);
+  if(wrongHere.length)h+=`<h3>Klasifikasi kesalahan</h3><p class="muted">Pilih penyebab tiap kesalahan supaya Catatan Salah menyimpan alasannya, bukan hanya skor.</p>`+
+    wrongHere.map(i=>{const q=DATA.q.find(x=>x.id===i.id);return `<div class="row ec"><span>${esc(q.concept)}</span><select class="in sm" data-ew="${i.id}"><option value="">— pilih penyebab —</option>${ERRK.map(e=>`<option${(S.wrong.find(w=>w.id===i.id)||{}).why===e?' selected':''}>${e}</option>`).join('')}</select></div>`;}).join('');
+  h+=`<div class="row"><button class="btn pri" id="again">Ulangi sesi ini</button><a class="btn" href="#perf">Lihat performance</a><a class="btn" href="#wrong">Catatan salah</a></div></section>`;
+  $('#v').innerHTML=h;
+  document.querySelectorAll('[data-ew]').forEach(se=>se.onchange=()=>{const w=S.wrong.find(x=>x.id===se.dataset.ew);if(w){w.why=se.value;save();toast('Penyebab kesalahan disimpan.');}});
+  $('#again').onclick=()=>startSesi({mats:att.mats,mode:s.mode,n:t,label:att.label});
+}
+
+/* ---------- exam simulator ---------- */
+function vExam(){
+  const deps=[...new Set(DATA.inv.filter(m=>qOf(m.k).length).map(m=>m.dep))];
+  const mats=DATA.inv.filter(m=>qOf(m.k).length);
+  $('#v').innerHTML=`<section class="card"><h2>Custom exam builder</h2>
+  <p class="muted">Soal dan opsi diacak. Dalam mode ujian, kunci dan pembahasan baru muncul setelah diserahkan.</p>
+  <div class="form">
+   <label>Mode<select id="xmode" class="in"><option value="all">Gabungan semua materi</option><option value="dep">Per departemen</option><option value="mat">Per materi</option><option value="sk">Per skenario PBL</option><option value="wrong">Soal yang pernah salah</option><option value="new">Soal yang belum pernah dikerjakan</option><option value="hard">Khusus soal sulit</option></select></label>
+   <label id="lbD" hidden>Departemen<select id="xdep" class="in">${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+   <label id="lbM" hidden>Materi<select id="xmat" class="in">${mats.map(m=>`<option value="${m.k}">${esc(m.topik)}</option>`).join('')}</select></label>
+   <label id="lbS" hidden>Skenario<select id="xsk" class="in">${TUTOR.map(t=>`<option value="${t.n}">${t.n}. ${esc(t.j)}</option>`).join('')}</select></label>
+   <label>Tingkat kesulitan<select id="xdiff" class="in"><option value="">Semua</option><option>mudah</option><option>sedang</option><option>sulit</option></select></label>
+   <label>Jumlah soal<input id="xn" class="in" type="number" min="1" max="100" value="20"></label>
+   <label>Cara kerja<select id="xtype" class="in"><option value="exam">Exam mode (kunci disembunyikan)</option><option value="practice">Practice mode (umpan balik langsung)</option></select></label>
+  </div>
+  <p id="xinfo" class="muted"></p>
+  <button class="btn pri" id="xgo">Mulai ujian</button></section>
+  <section class="card"><h2>Riwayat ujian</h2>${histTable()}</section>`;
+  const sync=()=>{const m=$('#xmode').value;
+    $('#lbD').hidden=m!=='dep'; $('#lbM').hidden=m!=='mat'; $('#lbS').hidden=m!=='sk';
+    const n=pick(opt()).length; $('#xinfo').textContent=n?`${n} soal tersedia untuk filter ini.`:'Tidak ada soal yang cocok. Longgarkan filter atau tunggu bank soal materi itu dibuat.';};
+  const opt=()=>{const m=$('#xmode').value;const o={mode:$('#xtype').value,n:+$('#xn').value,diff:$('#xdiff').value};
+    if(m==='dep'){o.dep=$('#xdep').value;o.label='Ujian '+o.dep;}
+    else if(m==='mat'){o.mats=[$('#xmat').value];o.label=matOf($('#xmat').value).topik;}
+    else if(m==='sk'){o.sk=$('#xsk').value;o.label='Skenario '+o.sk+': '+TUTOR[+o.sk-1].j;}
+    else if(['wrong','new','hard'].includes(m)){o.only=m;o.label={wrong:'Soal pernah salah',new:'Soal baru',hard:'Soal sulit'}[m];}
+    else o.label='Ujian gabungan';
+    return o;};
+  ['xmode','xdep','xmat','xsk','xdiff','xn','xtype'].forEach(i=>$('#'+i).onchange=sync);
+  $('#xgo').onclick=()=>startSesi(opt()); sync();
+}
+function histTable(){
+  if(!S.att.length)return '<p class="muted">Belum ada percobaan.</p>';
+  return `<table class="stack"><thead><tr><th>Tanggal</th><th>Sesi</th><th>Mode</th><th>Nilai</th><th>Waktu</th></tr></thead><tbody>`+
+  S.att.slice().reverse().map(a=>{const b=a.items.filter(i=>i.ok).length;
+   return `<tr><td>${a.d.slice(0,10)}</td><td>${esc(a.label)}</td><td>${a.mode}</td><td><b>${Math.round(b/a.items.length*100)}%</b> (${b}/${a.items.length})</td><td>${Math.floor(a.sec/60)}m ${a.sec%60}s</td></tr>`;}).join('')+'</tbody></table>';
+}
+
+/* ---------- flashcard ---------- */
+const IVL=[0,1,3,7,16,35];
+function fcDue(){const t=today();return DATA.q.filter(q=>{const c=S.fc[q.id];return !c||c.due<=t;});}
+function vFc(){
+  const mats=DATA.inv.filter(m=>qOf(m.k).length);
+  $('#v').innerHTML=`<section class="card"><h2>Flashcard dan pengulangan terjadwal</h2>
+  <p class="muted">Kartu dibuat dari bank soal: depan konsep dan pertanyaan, belakang jawaban, penjelasan, dan sumber slide. Kartu yang sulit kembali lebih cepat.</p>
+  <div class="row"><select id="fcm" class="in"><option value="">Semua materi</option>${mats.map(m=>`<option value="${m.k}">${esc(m.topik)}</option>`).join('')}<option value="__w">Khusus materi yang sering salah</option></select>
+  <button class="btn pri" id="fcs">Mulai</button></div>
+  <p class="muted">${fcDue().length} kartu jatuh tempo hari ini dari ${DATA.q.length} kartu.</p></section><div id="fcbox"></div>`;
+  $('#fcm').onchange=()=>{}; $('#fcs').onclick=()=>{
+    const v=$('#fcm').value; let pool;
+    if(v==='__w'){const ids=new Set(S.wrong.map(w=>w.id));pool=DATA.q.filter(q=>ids.has(q.id));}
+    else pool=v?qOf(v):DATA.q.slice();
+    const t=today(); const due=pool.filter(q=>{const c=S.fc[q.id];return !c||c.due<=t;});
+    const use=(due.length?due:pool).slice();
+    for(let i=use.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[use[i],use[j]]=[use[j],use[i]];}
+    fcRun(use,0);};
+}
+function fcRun(list,i){
+  if(i>=list.length){$('#fcbox').innerHTML='<section class="card"><h2>Selesai</h2><p>Semua kartu pada sesi ini sudah dinilai.</p></section>';return;}
+  const q=list[i],m=matOf(q.m);
+  $('#fcbox').innerHTML=`<section class="card fc"><div class="qhead"><span>${esc(m.topik)} · kartu ${i+1}/${list.length}</span><span class="tag">${q.diff}</span></div>
+  <p class="muted">${esc(q.concept)}</p><p class="stem">${esc(q.stem)}</p>
+  <button class="btn pri" id="flip">Lihat jawaban</button><div id="back" hidden>
+   <p class="ansx"><b>Jawaban:</b> ${esc(q.opts[q.ans])}</p><p>${esc(q.why)}</p>
+   <p class="muted">${esc(m.file)}, ${esc(q.ref)}</p>
+   <div class="row">${['Belum paham','Sulit','Cukup paham','Sudah paham'].map((l,g)=>`<button class="btn" data-g="${g}">${l}</button>`).join('')}</div></div></section>`;
+  $('#flip').onclick=()=>{$('#back').hidden=false;$('#flip').hidden=true;};
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+    const g=+b.dataset.g,c=S.fc[q.id]||{lv:0};
+    c.lv=g===0?0:(g===1?Math.max(0,c.lv-1):Math.min(IVL.length-1,c.lv+1));
+    const d=new Date();d.setDate(d.getDate()+IVL[c.lv]);
+    c.due=dstr(d);c.last=today();S.fc[q.id]=c;save();fcRun(list,i+1);});
+}
+
+/* ---------- catatan salah ---------- */
+function vWrong(){
+  if(!S.wrong.length){$('#v').innerHTML='<section class="card"><h2>Catatan salah</h2><p class="muted">Belum ada jawaban salah yang tercatat. Catatan ini terisi otomatis setiap kali sesi latihan atau ujian diserahkan.</p></section>';return;}
+  const byW={};S.wrong.forEach(w=>{const k=w.why||'Belum diklasifikasi';(byW[k]=byW[k]||[]).push(w);});
+  let h=`<section class="card"><h2>Ringkasan penyebab</h2><table class="stack"><thead><tr><th>Penyebab</th><th>Jumlah</th></tr></thead><tbody>${Object.entries(byW).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}</td></tr>`).join('')}</tbody></table>
+  <div class="row"><button class="btn pri" id="redo">Kerjakan ulang semua soal yang pernah salah (${S.wrong.length})</button></div></section>`;
+  h+=S.wrong.slice().reverse().map(w=>{const q=DATA.q.find(x=>x.id===w.id);if(!q)return'';const m=matOf(q.m);
+   return `<details class="card rev bad"><summary>${esc(m.topik)} — ${esc(q.concept)}${w.fixed?' <span class="tag">sudah benar '+w.fixed+'</span>':''}</summary>
+   <p class="stem">${esc(q.stem)}</p>
+   <p><b>Jawaban saya:</b> ${w.sel===null?'kosong':esc(q.opts[w.sel])}<br><b>Jawaban benar:</b> ${esc(q.opts[q.ans])}</p>
+   <p>${esc(q.why)}</p>
+   <p class="muted">Sumber: ${esc(m.file)}, ${esc(q.ref)} · Salah ${w.n}× · Terakhir ${w.d}</p>
+   <label>Penyebab: <select class="in sm" data-w2="${w.id}"><option value="">—</option>${ERRK.map(e=>`<option${w.why===e?' selected':''}>${e}</option>`).join('')}</select></label></details>`;}).join('');
+  $('#v').innerHTML=h;
+  $('#redo').onclick=()=>startSesi({only:'wrong',mode:'practice',n:S.wrong.length,label:'Ulang soal pernah salah'});
+  document.querySelectorAll('[data-w2]').forEach(s=>s.onchange=()=>{const w=S.wrong.find(x=>x.id===s.dataset.w2);w.why=s.value;save();toast('Disimpan.');});
+}
+
+/* ---------- PBL ---------- */
+function vPbl(){
+  let h='';
+  TUTOR.forEach(t=>{const p=S.pbl[t.n]||{};
+   h+=`<section class="card"><h2>Skenario ${t.n}: ${esc(t.j)}</h2>
+   <table class="stack"><tbody><tr><td>Sesi 1</td><td>${esc(t.s1)} · ${esc(t.t1)}</td></tr><tr><td>Sesi 2</td><td>${esc(t.s2)} · ${esc(t.t2)}</td></tr></tbody></table>
+   <details><summary>Teks skenario</summary><p class="stem">${esc(SK_TEKS[t.n])}</p></details>
+   <h3>Ceklist seven jumps</h3><div class="jl">${JUMPS.map((j,i)=>`<label class="ck"><input type="checkbox" data-j7="${t.n}|${i}"${p['j'+i]?' checked':''}> Step ${i+1}. ${esc(j)}</label>`).join('')}</div>
+   <h3>Catatan</h3>
+   ${[['kata','Kata sulit dan klarifikasi istilah'],['rm','Rumusan masalah'],['bs','Brainstorming'],['peta','Peta konsep'],['lo','Learning objective'],['ref','Referensi'],['mandiri','Hasil belajar mandiri'],['disk','Hasil diskusi dan koreksi tutor'],['ev','Evaluasi akhir']].map(([k,l])=>
+     `<label class="fl"><span>${l}</span><textarea class="in ta" data-pb="${t.n}|${k}" placeholder="…">${esc(p[k]||'')}</textarea></label>`).join('')}
+   <h3>Materi terkait</h3><p class="muted">${DATA.inv.filter(m=>m.sk.includes(t.n)).map(m=>esc(m.topik)).join(' · ')||'belum dipetakan'}</p>
+   ${DATA.q.some(q=>matOf(q.m).sk.includes(t.n))?`<button class="btn pri" data-sx="${t.n}">Latihan soal skenario ini</button>`:'<p class="warn">Bank soal untuk materi skenario ini belum lengkap.</p>'}
+   </section>`;});
+  $('#v').innerHTML=h;
+  document.querySelectorAll('[data-j7]').forEach(c=>c.onchange=()=>{const[n,i]=c.dataset.j7.split('|');S.pbl[n]=S.pbl[n]||{};S.pbl[n]['j'+i]=c.checked;save();});
+  document.querySelectorAll('[data-pb]').forEach(t=>t.onchange=()=>{const[n,k]=t.dataset.pb.split('|');S.pbl[n]=S.pbl[n]||{};S.pbl[n][k]=t.value;save();toast('Catatan skenario disimpan.');});
+  document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>startSesi({sk:b.dataset.sx,mode:'practice',n:20,label:'Skenario '+b.dataset.sx}));
+}
+
+/* ---------- skill lab ---------- */
+function vSkill(){
+  let h=`<section class="card"><h2>Jadwal Skill Lab Kelompok 5B</h2>
+  <p class="muted">Dari "JADWAL SKILLAB KELAS B MODUL 3.3 TA 2026/2027". Perhatikan: empat sesi terakhir jatuh pada Selasa dan Kamis, bukan Jumat.</p>
+  <table class="stack"><thead><tr><th>Tanggal</th><th>Waktu</th><th>Keterampilan</th><th>Instruktur</th></tr></thead><tbody>
+  ${SKILLAB.map(x=>`<tr${x[0]===today()?' class="now"':''}><td>${esc(fmt(x[0]))}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td><td>${esc(x[3])}</td></tr>`).join('')}
+  </tbody></table>
+  <label class="fl"><span>Catatan tambahan</span><textarea class="in ta" id="sjad" placeholder="Ruangan, perubahan jadwal, dsb.">${esc(S.notes.__skilljadwal||'')}</textarea></label>
+  <p class="muted">Seluruh keterampilan modul ini berada pada level kompetensi 4A menurut buku panduan.</p></section>`;
+  const ord=SKILLS.slice().sort((a,b)=>{const x=slOf(a.k),y=slOf(b.k);return !x||!y?0:(x[0]+x[1]).localeCompare(y[0]+y[1]);});
+  ord.forEach(s=>{const d=S.skill[s.k]||{};
+   const jd=slOf(s.k);
+   h+=`<section class="card"><h2>${esc(s.n)}</h2>
+   ${jd?`<p><span class="tag ok">${esc(fmt(jd[0]))} · ${esc(jd[1])}</span> ${esc(jd[3])}${jd[2]!==s.n?` · di jadwal tertulis "${esc(jd[2])}"`:''}</p>`:''}
+   <p class="muted">Buku panduan Modul 3.3, mulai hlm. ${s.h} · level kompetensi 4A</p>
+   <p>${esc(s.t)}</p>
+   <h3>Ceklist</h3>`;
+   if(s.c){h+=`<p class="muted">Diambil dari ceklist penilaian resmi di buku panduan.</p><div class="jl">${s.c.map((x,i)=>`<label class="ck"><input type="checkbox" data-sc="${s.k}|${i}"${d['c'+i]?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;}
+   else{h+=`<p class="warn">Rubrik resmi keterampilan ini belum disalin ke aplikasi. Buka buku panduan hlm. ${s.h} saat berlatih; ceklist di bawah hanya kerangka latihan buatan, bukan standar penilaian resmi.</p>
+   <div class="jl">${['Memberikan salam dan memperkenalkan diri','Menanyakan identitas pasien','Menjelaskan tujuan dan meminta persetujuan','Cuci tangan sebelum pemeriksaan','Melakukan langkah inti sesuai buku panduan','Melakukan interpretasi hasil','Cuci tangan setelah pemeriksaan','Mengakhiri sesi dengan salam'].map((x,i)=>`<label class="ck"><input type="checkbox" data-sc="${s.k}|${i}"${d['c'+i]?' checked':''}> ${esc(x)}</label>`).join('')}</div>`;}
+   h+=`<label class="fl"><span>Kesalahan saya saat latihan</span><textarea class="in ta" data-sn="${s.k}" placeholder="…">${esc(d.note||'')}</textarea></label>
+   <label class="fl"><span>Evaluasi</span><select class="in" data-se="${s.k}"><option value="">— belum dilatih —</option>${['Belum bisa','Bisa dengan bantuan','Bisa mandiri','Lancar dan runtut'].map(x=>`<option${d.ev===x?' selected':''}>${x}</option>`).join('')}</select></label></section>`;});
+  $('#v').innerHTML=h;
+  $('#sjad').onchange=e=>{S.notes.__skilljadwal=e.target.value;save();toast('Disimpan.');};
+  document.querySelectorAll('[data-sc]').forEach(c=>c.onchange=()=>{const[k,i]=c.dataset.sc.split('|');S.skill[k]=S.skill[k]||{};S.skill[k]['c'+i]=c.checked;save();});
+  document.querySelectorAll('[data-sn]').forEach(t=>t.onchange=()=>{const k=t.dataset.sn;S.skill[k]=S.skill[k]||{};S.skill[k].note=t.value;save();toast('Disimpan.');});
+  document.querySelectorAll('[data-se]').forEach(t=>t.onchange=()=>{const k=t.dataset.se;S.skill[k]=S.skill[k]||{};S.skill[k].ev=t.value;save();});
+}
+
+/* ---------- performance ---------- */
+function vPerf(){
+  const a=allScore();
+  if(!S.att.length){$('#v').innerHTML='<section class="card"><h2>Performance</h2><p class="muted">Belum ada percobaan. Kerjakan latihan dulu di Question Bank atau Exam Simulator.</p></section>';return;}
+  const perMat=DATA.inv.map(m=>({m,s:scoreOf(m.k),n:S.att.filter(x=>x.mats.includes(m.k)).length})).filter(x=>x.s!==null);
+  const perDep={};perMat.forEach(x=>{(perDep[x.m.dep]=perDep[x.m.dep]||[]).push(x.s);});
+  const scores=S.att.map(x=>Math.round(x.items.filter(i=>i.ok).length/x.items.length*100));
+  const avgT=Math.round(S.att.reduce((s,x)=>s+x.sec,0)/S.att.reduce((s,x)=>s+x.items.length,0));
+  const best=perMat.slice().sort((x,y)=>y.s-x.s)[0], worst=perMat.slice().sort((x,y)=>x.s-y.s)[0];
+  let h=`<div class="grid4">${card('Rata-rata',Math.round(scores.reduce((s,x)=>s+x,0)/scores.length)+'%','dari '+scores.length+' percobaan')}
+   ${card('Tertinggi',Math.max(...scores)+'%','')}${card('Akurasi total',a.p+'%',a.b+'/'+a.t+' soal')}${card('Waktu/soal',avgT+' detik','')}</div>
+  <section class="card"><h2>Perkembangan nilai</h2>${spark(scores)}</section>
+  <section class="card"><h2>Nilai per materi</h2><table class="stack"><thead><tr><th>Materi</th><th>Departemen</th><th>Percobaan</th><th>Nilai</th></tr></thead><tbody>
+  ${perMat.sort((x,y)=>x.s-y.s).map(x=>`<tr><td>${esc(x.m.topik)}</td><td>${esc(x.m.dep)}</td><td>${x.n}</td><td><div class="bar sm"><i style="width:${x.s}%"></i></div> ${x.s}%</td></tr>`).join('')}</tbody></table></section>
+  <section class="card"><h2>Nilai per departemen</h2><table class="stack"><thead><tr><th>Departemen</th><th>Rata-rata</th></tr></thead><tbody>
+  ${Object.entries(perDep).map(([d,v])=>`<tr><td>${esc(d)}</td><td>${Math.round(v.reduce((s,x)=>s+x,0)/v.length)}%</td></tr>`).join('')}</tbody></table></section>
+  <section class="card"><h2>Rekomendasi</h2><ul class="rec">
+   ${worst&&worst.s<70?`<li>Pelajari ulang <b>${esc(worst.m.topik)}</b> (${worst.s}%), lalu kerjakan soalnya lagi.</li>`:''}
+   ${perMat.filter(x=>x.s>=50&&x.s<80).length?`<li>Perlu latihan tambahan: ${perMat.filter(x=>x.s>=50&&x.s<80).map(x=>esc(x.m.topik)).join(', ')}.</li>`:''}
+   ${perMat.filter(x=>x.s>=85&&x.n>=2).length?`<li>Sudah dikuasai (nilai ≥85% pada ≥2 percobaan): ${perMat.filter(x=>x.s>=85&&x.n>=2).map(x=>esc(x.m.topik)).join(', ')}.</li>`:'<li>Belum ada materi yang bisa disebut dikuasai; penilaian butuh minimal dua percobaan.</li>'}
+   ${S.wrong.length?`<li>Prioritas sebelum ujian: ${S.wrong.length} soal di Catatan Salah.</li>`:''}
+  </ul></section>`;
+  $('#v').innerHTML=h;
+}
+function spark(v){
+  const w=600,hh=140,mx=100,st=v.length>1?w/(v.length-1):0;
+  const pts=v.map((x,i)=>`${i*st},${hh-(x/mx)*hh}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${hh}" class="spark" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3"/>${v.map((x,i)=>`<circle cx="${i*st}" cy="${hh-(x/mx)*hh}" r="4"/>`).join('')}</svg><p class="muted">${v.map(x=>x+'%').join(' → ')}</p>`;
+}
+
+/* ---------- coverage ---------- */
+function vCov(){
+  const need=DATA.inv.length*20, have=DATA.q.length;
+  const deps=[...new Set(DATA.inv.map(m=>m.dep))];
+  $('#v').innerHTML=`<section class="card"><h2>Kebutuhan bank soal</h2>
+  <p>Rumus: ${DATA.inv.length} materi × 20 soal = <b>${need} soal</b>. Tersedia dan tervalidasi: <b>${have}</b>. Kurang <b>${need-have}</b>.</p>
+  <div class="bar"><i style="width:${Math.round(have/need*100)}%"></i></div>
+  <p class="warn">Bank soal belum lengkap. Jangan anggap aplikasi ini mencakup seluruh materi modul.</p></section>`+
+  deps.map(d=>`<section class="card"><h2>${esc(d)}</h2><table class="stack"><thead><tr><th>Materi</th><th>Soal</th><th>Tervalidasi</th><th>Status belajar</th><th>Terakhir</th></tr></thead><tbody>`+
+   DATA.inv.filter(m=>m.dep===d).map(m=>{const n=qOf(m.k).length,s=st(m.k);
+    return `<tr><td>${esc(m.topik)}</td><td>${n}/20</td><td>${n?'<span class="tag ok">'+n+'</span>':'<span class="warn">0</span>'}</td><td>${STATUS[s.s]}</td><td>${s.last||'—'}</td></tr>`;}).join('')+'</tbody></table></section>').join('');
+}
+
+/* ---------- settings ---------- */
+function vSet(){
+  $('#v').innerHTML=`<section class="card"><h2>Tanggal ujian</h2>
+  <label class="fl"><span>Tanggal UAM (kosongkan bila belum diumumkan)</span><input type="date" id="uam" class="in" value="${esc(S.uam||'')}"></label>
+  <p class="muted">Buku panduan menyebut modul berjalan 6 minggu: 5 minggu efektif dan 1 minggu ujian, tetapi tidak mencantumkan tanggal UAM. Isi sendiri setelah diumumkan.</p></section>
+  <section class="card"><h2>Backup data</h2>
+  <p class="muted">Progres disimpan di localStorage browser perangkat ini saja. Data tidak tersinkron ke perangkat lain dan bisa hilang jika data situs dihapus. Ekspor berkala.</p>
+  <p>Backup terakhir: <b>${S.lastBackup||'belum pernah'}</b></p>
+  <div class="row"><button class="btn pri" id="exp">Ekspor data (JSON)</button><button class="btn" id="cop">Salin ke clipboard</button>
+  <label class="btn" for="imp">Impor data</label><input type="file" id="imp" accept="application/json" hidden></div>
+  <label class="fl"><span>Atau tempel JSON backup di sini</span><textarea class="in ta" id="pst" placeholder='{"uam":…}'></textarea></label>
+  <button class="btn" id="pgo">Impor dari teks</button></section>
+  <section class="card"><h2>Reset</h2><p class="muted">Menghapus seluruh progres di perangkat ini. Bank soal dan inventaris materi tidak terhapus.</p>
+  <button class="btn dang" id="rst">Hapus semua progres</button></section>
+  <section class="card"><h2>Status fitur</h2>${featTable()}</section>`;
+  $('#uam').onchange=e=>{S.uam=e.target.value;save();toast('Tanggal UAM disimpan.');};
+  const blob=()=>JSON.stringify(S);
+  $('#exp').onclick=async()=>{const name='medlearn33-backup-'+today()+'.json';
+    try{if(typeof claude!=='undefined'&&claude&&claude.use){const d=await claude.use('downloads');
+      if(d){await d.save({filename:name,data:blob()});S.lastBackup=today();save();toast('File backup tersimpan.');return;}}}catch(e){}
+    try{await navigator.clipboard.writeText(blob());S.lastBackup=today();save();toast('Unduhan tidak tersedia di sini; data disalin ke clipboard.');}
+    catch(e){$('#pst').value=blob();toast('Data ditampilkan di kotak teks; salin manual.');}};
+  $('#cop').onclick=async()=>{try{await navigator.clipboard.writeText(blob());S.lastBackup=today();save();toast('Disalin.');}catch(e){$('#pst').value=blob();toast('Salin manual dari kotak teks.');}};
+  $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImp(r.result);r.readAsText(f);};
+  $('#pgo').onclick=()=>doImp($('#pst').value);
+  $('#rst').onclick=()=>{if(confirm('Hapus semua progres di perangkat ini? Tindakan ini tidak bisa dibatalkan.')){S=DEF();save();toast('Progres dihapus.');vSet();}};
+}
+function doImp(txt){try{const o=JSON.parse(txt);if(typeof o!=='object')throw 0;S=Object.assign(DEF(),o);save();toast('Data berhasil diimpor.');router();}catch(e){toast('Gagal: format JSON tidak valid.');}}
+function featTable(){
+  const F=[['Dashboard dan rekomendasi','selesai'],['Study planner dan ceklist harian','selesai'],['Materi & PPT tracker','selesai'],
+   ['Bank soal 20 per materi','sebagian — 2 dari 30 materi'],['Practice mode','selesai'],['Exam mode dan simulator','selesai'],
+   ['Wrong answer notebook','selesai'],['Flashcard spaced repetition','selesai'],['Tutor PBL tracker','selesai'],
+   ['Skill lab tracker','sebagian — jadwal resmi lengkap, rubrik resmi 2 dari 10'],['Performance dan weakness tracker','selesai'],
+   ['Coverage matrix','selesai'],['Ekspor/impor backup','selesai'],
+   ['Clinical case simulator','belum tersedia'],['Clinical reasoning trainer','belum tersedia'],
+   ['Medical glossary','belum tersedia'],['Concept map interaktif','belum tersedia'],['OSCE timer mode','belum tersedia'],['Sinkronisasi antar perangkat','belum tersedia']];
+  return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- init ---------- */
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;load();
+  $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<a href="#${k}">${v}</a>`).join('');
+  // Klik menu halaman yang sedang terbuka tetap memuat ulang halaman itu
+  // (hashchange tidak menyala bila hash tidak berubah, misalnya setelah hasil ujian).
+  document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{ if(location.hash===a.getAttribute('href')) setTimeout(router,0); });
+  window.addEventListener('hashchange',router); router();
+  $('#burger').onclick=()=>$('#sb').classList.toggle('open');
+}).catch(e=>{$('#v').innerHTML='<section class="card"><h2>Gagal memuat data</h2><p>data.json tidak terbaca.</p></section>';});

@@ -1,0 +1,73 @@
+# MEDLEARN 3.3
+
+Study planner dan simulator ujian untuk **Modul 3.3 — Masalah Sistem Saraf dan Jiwa**, FK Universitas Wahid Hasyim, Kelas B / Kelompok 5B.
+
+Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Seluruh progres disimpan di `localStorage` browser masing-masing perangkat.
+
+> Repo ini terpisah dari `simulator-blok-3-2`. Kunci penyimpanannya `ml33.v1`, berbeda dari simulator 3.2, sehingga progres kedua aplikasi tidak saling menimpa meskipun berada pada origin GitHub Pages yang sama.
+
+## Fitur
+
+| Menu | Isi |
+|---|---|
+| Dashboard | Countdown UAM, rekomendasi belajar harian, jadwal pekan ini, status bank soal |
+| Study Planner | Kalender 5 minggu modul, agenda harian dengan ceklist, tutor per sesi |
+| Materi & PPT Tracker | 30 file materi per departemen, 5 status belajar, tingkat pemahaman, catatan |
+| Question Bank | Practice mode: umpan balik langsung, pembahasan, alasan tiap opsi salah |
+| Exam Simulator | Exam mode bertimer, 7 mode pemilihan soal, acak soal dan opsi, navigasi nomor |
+| Flashcard | Spaced repetition 4 tingkat (0/1/3/7/16/35 hari) |
+| Catatan Salah | Terisi otomatis, 7 klasifikasi penyebab kesalahan, ulang semua soal salah |
+| Tutorial PBL | 5 skenario, ceklist seven jumps, 9 kolom catatan per skenario |
+| Skill Lab | Jadwal resmi 10 sesi Kelompok 5B, ceklist per keterampilan, evaluasi mandiri |
+| Performance | Nilai per materi dan departemen, grafik perkembangan, rekomendasi |
+| Coverage Matrix | Hitung kebutuhan soal (jumlah materi × 20) dan kekurangannya |
+| Data & Backup | Ekspor/impor JSON, reset, status tiap fitur |
+
+## Status bank soal
+
+Dibangun bertahap. Setiap file materi menargetkan 20 soal tersendiri.
+
+- Kebutuhan: **30 materi × 20 = 600 soal**
+- Tersedia dan tervalidasi: **40 soal** (Mekanisme Pertahanan Jiwa, Peningkatan TIK)
+
+Setiap soal menyimpan kunci, penjelasan jawaban benar, alasan tiap opsi lain salah, konsep yang diuji, tingkat kesulitan, dan rujukan nomor slide atau halaman sumber. Informasi di luar materi dosen ditandai sebagai pengayaan.
+
+Komposisi tiap paket 20 soal: 4 konsep, 6 mekanisme, 6 aplikasi klinis, 4 analisis. Kesulitan 20% mudah, 50% sedang, 30% sulit.
+
+## Belum tersedia
+
+- Bank soal 28 materi sisanya
+- Rubrik skill lab resmi untuk 8 dari 10 keterampilan (sisanya kerangka latihan, bukan standar penilaian)
+- Tanggal UAM (diisi manual lewat aplikasi; buku panduan tidak mencantumkannya)
+- Clinical case simulator, clinical reasoning trainer, medical glossary, concept map, OSCE timer
+- Sinkronisasi antar perangkat
+
+## Menjalankan
+
+```bash
+python3 -m http.server 8000
+# buka http://localhost:8000
+```
+
+`data.json` dimuat lewat `fetch`, jadi membuka `index.html` langsung dari filesystem tidak bekerja.
+
+## Pengujian
+
+```bash
+npm i puppeteer
+node test.js
+```
+
+58 pengujian browser: navigasi seluruh menu, persistensi setelah reload, exam mode tidak membocorkan kunci, catatan salah terisi otomatis, impor/ekspor, serta layout pada lebar 768px dan 390px.
+
+## tools/
+
+Skrip penyusun data, bukan bagian aplikasi.
+
+- `inv.py` — menyusun inventaris materi
+- `bank1.py` — sumber bank soal
+- `qc.py` — pemeriksaan kualitas: sebaran posisi kunci, panjang opsi, duplikat, kelengkapan alasan distraktor
+
+## Sumber data akademik
+
+Buku Panduan Mahasiswa Modul 3.3 TA 2026/2027 (daftar materi kuliah, matriks pembelajaran Kelas B, keterampilan klinik, skenario tutorial), Jadwal Tutorial Modul 3.3 Kelas B (tanggal dan dosen tutor), serta Jadwal Skillab Kelas B Modul 3.3 (tanggal, waktu, keterampilan, dan instruktur Kelompok 5B). Materi kuliah berupa PPT/PDF dosen tidak disertakan di repo ini.

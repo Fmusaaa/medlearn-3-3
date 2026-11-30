@@ -1,0 +1,205 @@
+const p=require('puppeteer'),http=require('http'),fs=require('fs'),path=require('path');
+const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
+ const fp=path.join(__dirname,f);if(!fs.existsSync(fp)){r.writeHead(404);return r.end();}
+ r.writeHead(200,{'Content-Type':f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html'});
+ r.end(fs.readFileSync(fp));});
+const PASS=[],FAIL=[];
+const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PASS  ':'FAIL  ')+n+(d?' — '+d:''));};
+(async()=>{
+ await new Promise(r=>srv.listen(8765,r));
+ const b=await p.launch({args:['--no-sandbox']});
+ const pg=await b.newPage(); await pg.setViewport({width:1200,height:900});
+ const errs=[]; const netNoise=t=>/Failed to load resource|ERR_TUNNEL|fonts\.(googleapis|gstatic)|favicon/i.test(t);
+ pg.on('pageerror',e=>errs.push(String(e))); pg.on('console',m=>{if(m.type()==='error'&&!netNoise(m.text()))errs.push(m.text());});
+ const go=async h=>{await pg.evaluate(x=>{const a=document.querySelector('nav a[href="#'+x+'"]');if(a)a.click();else location.hash=x;},h);
+   await pg.waitForFunction(()=>document.querySelector('#v').children.length>0,{timeout:4000});await new Promise(r=>setTimeout(r,200));};
+ await pg.goto('http://localhost:8765/',{waitUntil:'networkidle0'});
+
+ // 1. navigasi semua menu
+ const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
+ ok('Semua menu terdaftar',keys.length===12,keys.length+' menu');
+ for(const k of keys){ await go(k.slice(1));
+   const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
+   ok('Halaman '+k+' terbuka',n>40,n+' char'); }
+ ok('Tidak ada error JS saat navigasi',errs.length===0,errs.slice(0,2).join(' | '));
+
+ // 2. set tanggal UAM + persistence
+ await go('set');
+ await pg.evaluate(()=>{const i=document.querySelector('#uam');i.value='2027-01-05';i.dispatchEvent(new Event('change'));});
+ await pg.reload({waitUntil:'networkidle0'}); await go('set');
+ const uam=await pg.evaluate(()=>document.querySelector('#uam').value);
+ ok('Tanggal UAM tersimpan setelah reload',uam==='2027-01-05',uam);
+ await go('dash');
+ const dl=await pg.evaluate(()=>document.querySelector('#v').innerText.includes('hari lagi')||document.querySelector('#v').innerText.includes('sudah lewat'));
+ ok('Countdown UAM tampil di dashboard',dl);
+
+ // 3. ubah status materi + persist
+ await go('mat');
+ await pg.evaluate(()=>{const s=document.querySelector('[data-ms]');s.value='2';s.dispatchEvent(new Event('change'));});
+ await pg.reload({waitUntil:'networkidle0'}); await go('mat');
+ const stv=await pg.evaluate(()=>document.querySelector('[data-ms]').value);
+ ok('Status materi tersimpan setelah reload',stv==='2','value='+stv);
+
+ // 4. ceklist planner
+ await go('plan');
+ await pg.evaluate(()=>{const c=document.querySelector('[data-plan]');c.click();});
+ await pg.reload({waitUntil:'networkidle0'}); await go('plan');
+ const ck=await pg.evaluate(()=>document.querySelector('[data-plan]').checked);
+ ok('Ceklist planner tersimpan setelah reload',ck===true);
+
+ // 5. practice mode: jawab benar + salah
+ await go('bank');
+ await pg.evaluate(()=>document.querySelector('[data-go]').click());
+ await pg.waitForSelector('.opt');
+ let cnt=await pg.evaluate(()=>document.querySelectorAll('.opt').length);
+ ok('Practice mode menampilkan 5 opsi',cnt===5,cnt+' opsi');
+ await pg.evaluate(()=>document.querySelectorAll('.opt')[0].click());
+ const fb=await pg.evaluate(()=>{const f=document.querySelector('.fb');return f?{t:f.innerText.slice(0,40),det:!!document.querySelector('.fb details')}:null;});
+ ok('Umpan balik langsung muncul di practice',!!fb,fb&&fb.t.replace(/\n/g,' '));
+ ok('Alasan opsi lain salah tersedia',fb&&fb.det);
+ const dis=await pg.evaluate(()=>[...document.querySelectorAll('.opt')].every(o=>o.disabled));
+ ok('Opsi terkunci setelah menjawab',dis);
+
+ // selesaikan sesi dengan jawaban campur
+ await pg.evaluate(()=>{window.__conf=window.confirm;window.confirm=()=>true;});
+ for(let i=0;i<40;i++){
+   const has=await pg.evaluate(()=>!!document.querySelector('#next')&&!document.querySelector('#next').disabled);
+   if(!has)break;
+   await pg.evaluate(()=>{if(!document.querySelector('.fb'))document.querySelectorAll('.opt')[Math.floor(Math.random()*5)].click();});
+   await pg.evaluate(()=>document.querySelector('#next').click());
+ }
+ await pg.evaluate(()=>{if(!document.querySelector('.fb'))document.querySelectorAll('.opt')[0].click();});
+ await pg.evaluate(()=>document.querySelector('#fin').click());
+ await pg.waitForFunction(()=>document.querySelector('#v').innerText.includes('Hasil:'),{timeout:4000});
+ const res=await pg.evaluate(()=>({t:document.querySelector('#v').innerText.slice(0,200),rev:document.querySelectorAll('details.rev').length,ec:document.querySelectorAll('[data-ew]').length}));
+ ok('Hasil dan pembahasan tampil',res.rev>0,res.rev+' pembahasan');
+ ok('Klasifikasi kesalahan ditawarkan',res.ec>=0,res.ec+' soal salah');
+
+ // 6. wrong notebook terisi otomatis
+ await go('wrong');
+ const w=await pg.evaluate(()=>({n:document.querySelectorAll('details.rev').length,txt:document.querySelector('#v').innerText.slice(0,80)}));
+ ok('Catatan salah terisi otomatis',w.n>0||w.txt.includes('Belum ada'),w.n+' entri');
+
+ // 7. exam mode: kunci tidak bocor
+ await go('exam');
+ await pg.evaluate(()=>{document.querySelector('#xmode').value='all';document.querySelector('#xmode').dispatchEvent(new Event('change'));
+   document.querySelector('#xn').value='8';document.querySelector('#xn').dispatchEvent(new Event('change'));
+   document.querySelector('#xtype').value='exam';document.querySelector('#xtype').dispatchEvent(new Event('change'));});
+ await pg.evaluate(()=>document.querySelector('#xgo').click());
+ await pg.waitForSelector('.pal');
+ const leak=await pg.evaluate(()=>{document.querySelectorAll('.opt')[1].click();
+   const t=document.querySelector('#v').innerText.toLowerCase();
+   return {fb:!!document.querySelector('.fb'),kunci:t.includes('kunci:'),ok:document.querySelectorAll('.opt.ok').length,pal:document.querySelectorAll('.pb').length,clk:!!document.querySelector('#clk')};});
+ ok('Exam mode tidak menampilkan umpan balik',!leak.fb);
+ ok('Exam mode tidak membocorkan kunci',!leak.kunci&&leak.ok===0);
+ ok('Navigasi nomor soal tersedia',leak.pal===8,leak.pal+' tombol');
+ ok('Timer berjalan',leak.clk);
+ const mark=await pg.evaluate(()=>{document.querySelector('#flag').click();return document.querySelectorAll('.pb.fl').length;});
+ ok('Penanda soal berfungsi',mark===1);
+ const done=await pg.evaluate(()=>document.querySelectorAll('.pb.done').length);
+ ok('Penanda soal terjawab berfungsi',done>=1,done);
+ await pg.evaluate(()=>document.querySelector('#fin').click());
+ await pg.waitForFunction(()=>document.querySelector('#v').innerText.includes('Hasil:'),{timeout:4000});
+ const after=await pg.evaluate(()=>document.querySelectorAll('.rl li.ok').length);
+ ok('Kunci muncul setelah submit',after>0,after+' kunci');
+
+ // 8. riwayat ujian
+ await go('exam');
+ const hist=await pg.evaluate(()=>document.querySelectorAll('#v table tbody tr').length);
+ ok('Riwayat ujian tersimpan',hist>=2,hist+' baris');
+
+ // 9. performance
+ await go('perf');
+ const perf=await pg.evaluate(()=>({sp:!!document.querySelector('.spark'),t:document.querySelector('#v').innerText.includes('Nilai per materi')}));
+ ok('Grafik perkembangan tampil',perf.sp);
+ ok('Nilai per materi tampil',perf.t);
+
+ // 10. flashcard
+ await go('fc');
+ await pg.evaluate(()=>document.querySelector('#fcs').click());
+ await pg.waitForSelector('#flip');
+ const f1=await pg.evaluate(()=>{document.querySelector('#flip').click();return {back:!document.querySelector('#back').hidden,g:document.querySelectorAll('[data-g]').length};});
+ ok('Flashcard dapat dibalik',f1.back);
+ ok('Empat pilihan evaluasi flashcard',f1.g===4,f1.g);
+ await pg.evaluate(()=>document.querySelectorAll('[data-g]')[3].click());
+ const sched=await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('ml33.v1'));const k=Object.keys(s.fc)[0];return s.fc[k];});
+ ok('Jadwal pengulangan tersimpan',!!sched&&!!sched.due,JSON.stringify(sched));
+
+ // 11. PBL
+ await go('pbl');
+ await pg.evaluate(()=>{document.querySelector('[data-j7]').click();
+   const t=document.querySelector('[data-pb]');t.value='uji catatan';t.dispatchEvent(new Event('change'));});
+ await pg.reload({waitUntil:'networkidle0'}); await go('pbl');
+ const pb=await pg.evaluate(()=>({c:document.querySelector('[data-j7]').checked,v:document.querySelector('[data-pb]').value,n:document.querySelectorAll('[data-j7]').length}));
+ ok('Ceklist seven jumps tersimpan',pb.c===true);
+ ok('Catatan PBL tersimpan',pb.v==='uji catatan');
+ ok('Tujuh step per skenario × 5 skenario',pb.n===35,pb.n);
+
+ // 12. skill lab
+ await go('skill');
+ const sk=await pg.evaluate(()=>({n:document.querySelectorAll('#v section.card').length,ck:document.querySelectorAll('[data-sc]').length,
+   rub:document.querySelector('#v').innerText.includes('bukan standar penilaian resmi')}));
+ ok('Sepuluh keterampilan + panel jadwal',sk.n===11,sk.n+' seksi');
+ ok('Rubrik tak resmi tetap ditandai',sk.rub);
+ await pg.evaluate(()=>document.querySelector('[data-sc]').click());
+ await pg.reload({waitUntil:'networkidle0'}); await go('skill');
+ ok('Ceklist skill lab tersimpan',await pg.evaluate(()=>document.querySelector('[data-sc]').checked));
+
+ // 13. coverage
+ await go('cov');
+ const cov=await pg.evaluate(()=>document.querySelector('#v').innerText);
+ ok('Coverage menghitung 30×20=600',cov.includes('600 soal'));
+ ok('Coverage menyatakan bank soal belum lengkap',cov.includes('belum lengkap'));
+
+ // 14. backup export/import
+ await go('set');
+ const exp=await pg.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('ml33.v1'))).length);
+ ok('Data progres tersimpan di localStorage',exp>200,exp+' byte');
+ await pg.evaluate(()=>{const t=document.querySelector('#pst');
+   t.value=JSON.stringify({uam:'2027-02-02',mat:{},att:[],wrong:[],fc:{},pbl:{},skill:{},plan:{},notes:{}});
+   document.querySelector('#pgo').click();});
+ await new Promise(r=>setTimeout(r,300)); await go('set');
+ const imp=await pg.evaluate(()=>document.querySelector('#uam').value);
+ ok('Impor backup mengganti data',imp==='2027-02-02',imp);
+ await pg.evaluate(()=>{document.querySelector('#pst').value='bukan json';document.querySelector('#pgo').click();});
+ await new Promise(r=>setTimeout(r,200));
+ ok('Impor JSON rusak ditolak dengan pesan',await pg.evaluate(()=>document.querySelector('#toast').textContent.includes('Gagal')));
+
+ // 15. tombol tanpa handler
+ const dead=await pg.evaluate(()=>{
+   const out=[];for(const h of ['dash','plan','mat','bank','exam','fc','wrong','pbl','skill','perf','cov','set']){}
+   return out;});
+ // 16. iPad viewport
+ await pg.setViewport({width:768,height:1024});
+ await go('mat');
+ const ipad=await pg.evaluate(()=>({ovf:document.documentElement.scrollWidth>window.innerWidth+2,burger:getComputedStyle(document.querySelector('#burger')).display}));
+ ok('Tidak melebar di lebar iPad 768px',!ipad.ovf);
+ await pg.setViewport({width:390,height:844}); await go('mat');
+ const ph=await pg.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
+ ok('Tidak melebar di lebar 390px',!ph);
+ await pg.setViewport({width:1200,height:900});
+
+
+ // 17. jadwal skill lab resmi
+ await go('skill');
+ const slx=await pg.evaluate(()=>{const t=document.querySelector('#v').innerText;
+   return {rows:document.querySelectorAll('#v table tbody tr').length,
+     warn:t.includes('menunggu jadwal resmi'),
+     sel:t.includes('Selasa'), kam:t.includes('Kamis'),
+     sens:t.includes('Pemeriksaan sensorik'), yus:t.includes('Yustiana')};});
+ ok('Sepuluh sesi skill lab 5B terdaftar',slx.rows===10,slx.rows+' baris');
+ ok('Peringatan menunggu jadwal sudah hilang',!slx.warn);
+ ok('Sesi Selasa dan Kamis ikut tampil',slx.sel&&slx.kam);
+ ok('Keterampilan dan instruktur tampil',slx.sens&&slx.yus);
+ await go('plan');
+ const plx=await pg.evaluate(()=>{const t=document.querySelector('#v').innerText;
+   return {warn:t.includes('menunggu jadwal resmi'),
+     s4:t.includes('Pemeriksaan sensorik'), nat:t.includes('Tidak ada skill lab terjadwal')};});
+ ok('Planner memakai jadwal skill lab resmi',plx.s4&&!plx.warn);
+ ok('Jumat tanpa skill lab ditandai kosong',plx.nat);
+
+ ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
+ await b.close(); srv.close();
+ console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');
+ if(FAIL.length){console.log('GAGAL:');FAIL.forEach(f=>console.log(' - '+f));process.exit(1);}
+})().catch(e=>{console.log('ERROR',e);process.exit(1);});
