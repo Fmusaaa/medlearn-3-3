@@ -558,7 +558,7 @@ function vCov(){
   $('#v').innerHTML=`<section class="card"><h2>Kebutuhan bank soal</h2>
   <p>Rumus: ${DATA.inv.length} materi × 20 soal = <b>${need} soal</b>. Tersedia dan tervalidasi: <b>${have}</b>. Kurang <b>${need-have}</b>.</p>
   <div class="bar"><i style="width:${Math.round(have/need*100)}%"></i></div>
-  <p class="warn">Bank soal belum lengkap. Jangan anggap aplikasi ini mencakup seluruh materi modul.</p></section>`+
+  ${DATA.inv.every(m=>qOf(m.k).length>=20)?`<p class="ok2">Bank soal lengkap: 20 soal tervalidasi untuk seluruh ${DATA.inv.length} materi. Soal disusun dari isi slide kuliah, bukan dari soal ujian asli, jadi tetap baca materinya langsung.</p>`:`<p class="warn">Bank soal belum lengkap (${DATA.inv.filter(m=>qOf(m.k).length>=20).length} dari ${DATA.inv.length} materi). Jangan anggap aplikasi ini mencakup seluruh materi modul.</p>`}</section>`+
   deps.map(d=>`<section class="card"><h2>${esc(d)}</h2><table class="stack"><thead><tr><th>Materi</th><th>Soal</th><th>Tervalidasi</th><th>Status belajar</th><th>Terakhir</th></tr></thead><tbody>`+
    DATA.inv.filter(m=>m.dep===d).map(m=>{const n=qOf(m.k).length,s=st(m.k);
     return `<tr><td>${esc(m.topik)}</td><td>${n}/20</td><td>${n?'<span class="tag ok">'+n+'</span>':'<span class="warn">0</span>'}</td><td>${STATUS[s.s]}</td><td>${s.last||'—'}</td></tr>`;}).join('')+'</tbody></table></section>').join('');
@@ -594,7 +594,7 @@ function vSet(){
 function doImp(txt){try{const o=JSON.parse(txt);if(typeof o!=='object')throw 0;S=Object.assign(DEF(),o);save();toast('Data berhasil diimpor.');router();}catch(e){toast('Gagal: format JSON tidak valid.');}}
 function featTable(){
   const F=[['Dashboard dan rekomendasi','selesai'],['Study planner dan ceklist harian','selesai'],['Materi & PPT tracker','selesai'],
-   ['Bank soal 20 per materi','sebagian — '+DATA.inv.filter(m=>qOf(m.k).length>=20).length+' dari '+DATA.inv.length+' materi ('+DATA.q.length+'/'+(DATA.inv.length*20)+' soal)'],['Practice mode','selesai'],['Exam mode dan simulator','selesai'],
+   ['Bank soal 20 per materi',(DATA.inv.every(m=>qOf(m.k).length>=20)?'selesai — ':'sebagian — ')+DATA.inv.filter(m=>qOf(m.k).length>=20).length+' dari '+DATA.inv.length+' materi ('+DATA.q.length+'/'+(DATA.inv.length*20)+' soal)'],['Practice mode','selesai'],['Exam mode dan simulator','selesai'],
    ['Wrong answer notebook','selesai'],['Flashcard spaced repetition','selesai'],['Tutor PBL tracker','selesai'],
    ['Skill lab tracker','selesai — jadwal dan 10 ceklist resmi'],['Performance dan weakness tracker','selesai'],
    ['Coverage matrix','selesai'],['Ekspor/impor backup','selesai'],

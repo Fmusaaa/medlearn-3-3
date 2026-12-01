@@ -182,21 +182,21 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
    fo:!!document.querySelector('#v a[href*="drive.google.com/drive/folders"]')}));
  ok('Detail materi memuat tautan file Drive',dt.dr.includes('1mxzjCcpEeOOowOJLZw7luOT7wfSjhKi6'));
  ok('Detail materi memuat tautan folder departemen',dt.fo);
- ok('Daftar isi slide dirender',dt.li===24,dt.li+' judul');
+ ok('Daftar isi slide dirender',dt.li===25,dt.li+' judul');
  ok('Ringkasan materi yang sudah dibaca tampil',dt.t.includes('luxury perfusion'));
  ok('Rekaman kuliah ikut ditautkan',dt.t.includes('Rekaman kuliah'));
  await go('mat');
  await pg.evaluate(()=>document.querySelector('[data-det="parasit-saraf"]').click());
  await new Promise(r=>setTimeout(r,250));
  const dt2=await pg.evaluate(()=>document.querySelector('#v').innerText);
- ok('Materi tanpa ringkasan dinyatakan apa adanya',dt2.includes('Belum ada ringkasan'));
- ok('Materi tanpa outline dinyatakan apa adanya',dt2.includes('Outline otomatis tidak tersedia'));
+ ok('Ringkasan parasit lengkap',dt2.includes('Naegleria')&&dt2.includes('PfEMP-1'));
+ ok('Outline parasit tersedia',!dt2.includes('Outline otomatis tidak tersedia'));
 
  // 13. coverage
  await go('cov');
  const cov=await pg.evaluate(()=>document.querySelector('#v').innerText);
  ok('Coverage menghitung 30×20=600',cov.includes('600 soal'));
- ok('Coverage menyatakan bank soal belum lengkap',cov.includes('belum lengkap'));
+ ok('Coverage menyatakan bank soal lengkap 30 materi',cov.includes('Bank soal lengkap')&&cov.includes('30 materi'));
 
  // 14. backup export/import
  await go('set');
