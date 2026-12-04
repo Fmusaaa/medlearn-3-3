@@ -5,6 +5,7 @@ const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/ind
  r.end(fs.readFileSync(fp));});
 const PASS=[],FAIL=[];
 const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PASS  ':'FAIL  ')+n+(d?' — '+d:''));};
+const TRAINCOUNT=10;
 (async()=>{
  await new Promise(r=>srv.listen(8765,r));
  const b=await p.launch({args:['--no-sandbox']});
@@ -17,7 +18,7 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===13,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===17,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -278,6 +279,130 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
    return document.querySelector('#v').innerText.includes('bukan tautan video YouTube');});
  ok('URL yang bukan video YouTube ditolak dengan jelas',bad);
  await pg.evaluate(()=>{const i=document.querySelector('[data-sv="s9"]');i.value='';i.dispatchEvent(new Event('change'));});
+
+ // 13. peta konsep
+ await go('map');
+ const mp=await pg.evaluate(()=>{const t=document.querySelector('#v').innerText;
+   return {btn:document.querySelectorAll('[data-mp]').length,
+     svg:!!document.querySelector('svg.cmap'),
+     nodes:document.querySelectorAll('svg.cmap .mn').length,
+     black:[...document.querySelectorAll('svg.cmap .mn rect')].some(r=>getComputedStyle(r).fill==='rgb(0, 0, 0)'),
+     orphan:t.includes('Belum dipetakan ke skenario')};});
+ ok('Peta konsep punya tombol tiap skenario',mp.btn===4,mp.btn+' tombol');
+ ok('Peta konsep tergambar',mp.svg&&mp.nodes>0,mp.nodes+' node');
+ ok('Kotak materi tidak hitam (variabel warna terpakai)',!mp.black);
+ ok('Materi tanpa skenario dinyatakan apa adanya',mp.orphan);
+ const nav=await pg.evaluate(()=>{const g=document.querySelector('svg.cmap .mn');const k=g.dataset.mk;g.dispatchEvent(new MouseEvent('click',{bubbles:true}));return k;});
+ await new Promise(r=>setTimeout(r,250));
+ const det=await pg.evaluate(()=>document.querySelector('#v').innerText.slice(0,400));
+ ok('Klik node membuka detail materi',det.includes('Kembali'),nav);
+ const sw=await pg.evaluate(()=>{location.hash='#map';return 1;});
+ await new Promise(r=>setTimeout(r,250));
+ const mp2=await pg.evaluate(()=>{const bs=[...document.querySelectorAll('[data-mp]')];bs[0].click();
+   return document.querySelectorAll('svg.cmap .mn').length;});
+ ok('Ganti skenario menggambar ulang peta',mp2>0,mp2+' node');
+
+ // 14. referensi
+ await go('ref');
+ const rf=await pg.evaluate(()=>{const t=document.querySelector('#v').innerText;
+   const a=[...document.querySelectorAll('#rl a')].map(x=>x.href);
+   return {drive:a.filter(u=>u.includes('drive.google.com/file/d/')).length,
+     folder:a.filter(u=>u.includes('drive.google.com/drive/folders/')).length,
+     jannis:t.includes('Med J Indonesia 2006'),
+     kemenkes:t.includes('GPHR Rabies 2023'),
+     caveat:t.includes('bukan daftar pustaka resmi'),
+     panduan:t.includes('ceklist hlm.')};});
+ ok('Referensi memuat tautan Drive tiap berkas',rf.drive===30,rf.drive+' tautan');
+ ok('Referensi memuat tautan folder departemen',rf.folder>0,rf.folder+'');
+ ok('Sumber yang dikutip di slide terdaftar',rf.jannis&&rf.kemenkes);
+ ok('Batasan daftar pustaka dinyatakan apa adanya',rf.caveat);
+ ok('Rujukan halaman buku panduan terdaftar',rf.panduan);
+ const flt=await pg.evaluate(()=>{const i=document.querySelector('#rq');i.value='parasit';i.dispatchEvent(new Event('input'));
+   return document.querySelector('#rl').innerText;});
+ ok('Pencarian berkas menyaring daftar',flt.includes('Parasit')&&!flt.includes('Antiepilepsi'));
+
+ // 15. latihan nalar klinis
+ await go('train');
+ const tr=await pg.evaluate(()=>({topik:document.querySelectorAll('[data-tr]').length,
+   valid:TRAIN.every(t=>t.items.every(i=>i[1]<t.sides.length)),
+   butir:TRAIN.reduce((a,t)=>a+t.items.length,0),
+   warn:TRAIN.some(t=>t.warn&&t.warn.includes('terbalik'))}));
+ ok('Semua topik nalar klinis terdaftar',tr.topik===TRAINCOUNT+1,tr.topik+' tombol');
+ ok('Tiap butir menunjuk sisi yang ada',tr.valid,tr.butir+' butir');
+ ok('Kejanggalan Patrick ditandai di latihan',tr.warn);
+ const run=await pg.evaluate(async()=>{
+   document.querySelector('[data-tr="t7"]').click();
+   const out={steps:0,ok:0};
+   for(let n=0;n<40;n++){
+     const opts=[...document.querySelectorAll('[data-ta]')];
+     if(!opts.length)break;
+     const stem=document.querySelector('.stem').innerText;
+     const t=TRAIN.find(x=>x.id==='t7');
+     const it=t.items.find(i=>i[0]===stem);
+     opts[it[1]].click(); out.steps++;
+     const fb=document.querySelector('.fb');
+     if(fb&&fb.classList.contains('y'))out.ok++;
+     const nx=document.querySelector('#tnext'); if(!nx)break; nx.click();
+   }
+   out.hasil=document.querySelector('#v').innerText;
+   return out;});
+ ok('Latihan menjalankan seluruh butir topik',run.steps===7,run.steps+' butir');
+ ok('Semua jawaban benar terdeteksi benar',run.ok===7,run.ok+'');
+ ok('Hasil akhir menampilkan skor',run.hasil.includes('7 dari 7 benar')&&run.hasil.includes('100%'));
+ ok('Hasil akhir menampilkan tabel pembanding',run.hasil.includes('Untuk edema sitotoksik')&&run.hasil.includes('Sumber:'));
+ const wrong=await pg.evaluate(async()=>{
+   document.querySelector('#tback').click();
+   document.querySelector('[data-tr="t7"]').click();
+   const t=TRAIN.find(x=>x.id==='t7');
+   for(let n=0;n<40;n++){
+     const opts=[...document.querySelectorAll('[data-ta]')];
+     if(!opts.length)break;
+     const stem=document.querySelector('.stem').innerText;
+     const it=t.items.find(i=>i[0]===stem);
+     opts[it[1]===0?1:0].click();
+     const nx=document.querySelector('#tnext'); if(!nx)break; nx.click();
+   }
+   return document.querySelector('#v').innerText;});
+ ok('Jawaban salah masuk daftar "yang masih tertukar"',wrong.includes('Yang masih tertukar')&&wrong.includes('Jawaban benar:'));
+ ok('Skor nol dihitung benar',wrong.includes('0 dari 7 benar'));
+
+ // 16. simulator kasus klinis
+ await go('kasus');
+ const ks=await pg.evaluate(()=>({btn:document.querySelectorAll('[data-ks]').length,
+   langkah:KASUS.reduce((a,k)=>a+k.steps.length,0),
+   opt5:KASUS.every(k=>k.steps.every(s=>s.o.length===5&&s.a>=0&&s.a<5)),
+   refOk:KASUS.every(k=>k.steps.every(s=>DATA.inv.some(m=>m.k===s.r))),
+   nosim:document.querySelector('#v').innerText.includes('Belum ada simulator')}));
+ ok('Kasus terdaftar untuk tiap skenario yang punya materi',ks.btn===4,ks.btn+' kasus');
+ ok('Tiap langkah punya 5 opsi dan kunci yang sah',ks.opt5,ks.langkah+' langkah');
+ ok('Tiap langkah merujuk materi yang ada di inventaris',ks.refOk);
+ ok('Skenario tanpa materi dinyatakan apa adanya',ks.nosim);
+ const kr=await pg.evaluate(async()=>{
+   document.querySelector('[data-ks="5"]').click();
+   const k=KASUS.find(x=>x.sk===5); const out={steps:0,vig:false};
+   out.vig=document.querySelector('#v').innerText.includes('kaku kuduk');
+   for(let n=0;n<30;n++){
+     const o=[...document.querySelectorAll('[data-ka]')]; if(!o.length)break;
+     o[k.steps[out.steps].a].click(); out.steps++;
+     const nx=document.querySelector('#knext'); if(!nx)break; nx.click();
+   }
+   out.hasil=document.querySelector('#v').innerText; return out;});
+ ok('Teks skenario tampil di langkah pertama',kr.vig);
+ ok('Simulator menjalankan seluruh langkah',kr.steps===6,kr.steps+' langkah');
+ ok('Hasil akhir menampilkan skor penuh',kr.hasil.includes('6 dari 6 benar')&&kr.hasil.includes('100%'));
+ ok('Rekap akhir menyebut materi tiap langkah',kr.hasil.includes('Materi:')&&kr.hasil.includes('Penyakit neuroinfeksi'));
+ const kw=await pg.evaluate(async()=>{
+   document.querySelector('#kback').click();
+   document.querySelector('[data-ks="3"]').click();
+   const k=KASUS.find(x=>x.sk===3);
+   for(let n=0;n<30;n++){
+     const o=[...document.querySelectorAll('[data-ka]')]; if(!o.length)break;
+     const idx=k.steps[n].a===0?1:0; o[idx].click();
+     const nx=document.querySelector('#knext'); if(!nx)break; nx.click();
+   }
+   return document.querySelector('#v').innerText;});
+ ok('Jawaban salah ditandai di rekap',kw.includes('jawabanmu belum tepat'));
+ ok('Skor nol dihitung benar pada simulator',kw.includes('0 dari 5 benar'));
 
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();

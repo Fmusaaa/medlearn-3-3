@@ -91,6 +91,7 @@ tr.now td{background:var(--al)}
 .pb.fl{border-color:var(--wr);color:var(--wr);font-weight:700}
 .fb{border-left:4px solid var(--ac);background:var(--al);padding:12px 14px;border-radius:0 9px 9px 0;margin-top:12px;font-size:14.5px}
 .fb.good{border-color:var(--gd)}.fb.bad{border-color:var(--dg)}
+.fb.y{border-color:var(--gd)}.fb.n{border-color:var(--dg)}
 .fb ul{margin:6px 0 0;padding-left:20px}.fb li{margin:4px 0}
 details{margin:8px 0}summary{cursor:pointer;padding:7px 0;font-size:14.5px;min-height:34px}
 .rev{border-left:3px solid var(--ln);padding-left:12px}
@@ -103,6 +104,12 @@ details{margin:8px 0}summary{cursor:pointer;padding:7px 0;font-size:14.5px;min-h
 .ansx{font-size:16.5px}
 .spark{width:100%;height:140px;color:var(--ac)}
 .spark circle{fill:var(--ac)}
+.mapw{overflow-x:auto;margin:10px 0}
+svg.cmap{display:block;width:100%;min-width:600px;height:auto}
+svg.cmap .mn rect{transition:fill .12s}
+svg.cmap .mn:hover rect{fill:var(--al)}
+:root{--c1:#2f6f8f;--c2:#1a7f4b;--c3:#8a5a2b;--c4:#7a3f9d;--c5:#b3553a;
+ --c6:#2d6b6b;--c7:#8a6b1f;--c8:#9c3a6b;--c9:#4a5d8f;--c10:#a0442e}
 ul.rec2{list-style:none;padding:0;margin:6px 0 2px}
 ul.rec2 li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px;line-height:1.45}
 details.vid{margin:10px 0}
@@ -148,6 +155,8 @@ ol.rec li{padding:5px 0;border-bottom:1px solid var(--ln);font-size:14px}
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'';}}).observe(document,{childList:true,subtree:true});
 </script>
+<script src="train.js"></script>
+<script src="kasus.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

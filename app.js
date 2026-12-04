@@ -64,10 +64,11 @@ function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok
 function daysLeft(){if(!S.uam)return null;const d=Math.ceil((new Date(S.uam+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
-const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',skill:'Skill Lab',glos:'Glosarium',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
 function go(p){location.hash=p;}
-function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,skill:vSkill,glos:vGlos,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
+  if(p!=='train')TR=null; if(p!=='kasus')KS=null;
   $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
 
 /* ---------- dashboard ---------- */
@@ -465,6 +466,236 @@ function vidBlock(k){
  </details>`;
 }
 
+
+/* ---------- peta konsep ---------- */
+let MAPSK=null;
+const DEPCOL={'Patologi Klinik':1,'Mikrobiologi':2,'Patologi Anatomi':3,'Parasitologi':4,'Farmakologi':5,
+ 'Radiologi':6,'Rehab Medik':7,'Psikiatri':8,'IKM':9,'Saraf':10};
+function mapSvg(sk){
+  const mats=DATA.inv.filter(m=>m.sk.includes(sk));
+  if(!mats.length) return '<p class="warn">Tidak ada materi yang dipetakan ke skenario ini.</p>';
+  const deps=[...new Set(mats.map(m=>m.dep))];
+  const rowH=34, pad=26, H=Math.max(deps.length*70, mats.length*rowH)+pad*2;
+  const xs=70, xd=255, xm=430, W=760;
+  let rows=[], y=pad+16;
+  deps.forEach(d=>{const ms=mats.filter(m=>m.dep===d); const y0=y;
+    ms.forEach(m=>{rows.push({d:d,m:m,y:y}); y+=rowH;});
+    rows.filter(r=>r.d===d).forEach(r=>r.dy=(y0+y-rowH)/2);});
+  const Hf=y+pad;
+  const ymid=Hf/2;
+  const col=d=>'var(--c'+(DEPCOL[d]||1)+')';
+  let g='';
+  deps.forEach(d=>{const r=rows.find(x=>x.d===d);
+    g+=`<path d="M${xs+78} ${ymid} C${xs+150} ${ymid}, ${xd-80} ${r.dy}, ${xd-6} ${r.dy}" fill="none" stroke="${col(d)}" stroke-width="1.6" opacity=".55"/>`;});
+  rows.forEach(r=>{
+    g+=`<path d="M${xd+92} ${r.dy} C${xd+140} ${r.dy}, ${xm-40} ${r.y}, ${xm-6} ${r.y}" fill="none" stroke="${col(r.d)}" stroke-width="1.4" opacity=".4"/>`;});
+  deps.forEach(d=>{const r=rows.find(x=>x.d===d);
+    g+=`<g><rect x="${xd-6}" y="${r.dy-15}" width="98" height="30" rx="8" fill="${col(d)}" opacity=".15"/>
+    <rect x="${xd-6}" y="${r.dy-15}" width="98" height="30" rx="8" fill="none" stroke="${col(d)}" stroke-width="1.4"/>
+    <text x="${xd+43}" y="${r.dy+4}" text-anchor="middle" font-size="11" fill="var(--ink)">${esc(d.length>14?d.slice(0,13)+'…':d)}</text></g>`;});
+  rows.forEach(r=>{const n=qOf(r.m.k).length, sc=scoreOf(r.m.k);
+    const lbl=r.m.topik.length>44?r.m.topik.slice(0,43)+'…':r.m.topik;
+    g+=`<g class="mn" data-mk="${r.m.k}" style="cursor:pointer">
+    <rect x="${xm-6}" y="${r.y-13}" width="${W-xm-14}" height="26" rx="7" fill="var(--pa)" stroke="${col(r.d)}" stroke-width="1.2"/>
+    <text x="${xm+6}" y="${r.y+4}" font-size="11.5" fill="var(--ink)">${esc(lbl)}</text>
+    <text x="${W-24}" y="${r.y+4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${n?n+' soal':'—'}${sc===null?'':' · '+sc+'%'}</text></g>`;});
+  const t=TUTOR[sk-1];
+  g=`<g><rect x="${xs-62}" y="${ymid-30}" width="140" height="60" rx="10" fill="var(--ac)" opacity=".12"/>
+   <rect x="${xs-62}" y="${ymid-30}" width="140" height="60" rx="10" fill="none" stroke="var(--ac)" stroke-width="1.8"/>
+   <text x="${xs+8}" y="${ymid-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Skenario ${sk}</text>
+   <text x="${xs+8}" y="${ymid+12}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(t.j.length>18?t.j.slice(0,17)+'…':t.j)}</text></g>`+g;
+  return `<svg viewBox="0 0 ${W} ${Hf}" class="cmap" role="img" aria-label="Peta konsep skenario ${sk}">${g}</svg>`;
+}
+function vMap(){
+  const sks=TUTOR.map(t=>t.n).filter(n=>DATA.inv.some(m=>m.sk.includes(n)));
+  if(MAPSK===null) MAPSK=sks[0];
+  const orphan=DATA.inv.filter(m=>!m.sk.length);
+  $('#v').innerHTML=`<section class="card"><h2>Peta konsep modul</h2>
+  <p class="muted">Peta ini dibentuk dari pemetaan materi ke skenario di inventaris, bukan dari hubungan antarkonsep yang dikarang. Garis berarti "materi ini dipakai pada skenario tersebut". Ketuk kotak materi untuk membuka detailnya.</p>
+  <div class="row">${sks.map(n=>`<button class="btn${n===MAPSK?' pri':''}" data-mp="${n}">Skenario ${n}</button>`).join('')}</div>
+  <p style="margin:12px 0 4px"><b>${esc(TUTOR[MAPSK-1].j)}</b></p>
+  <div class="mapw">${mapSvg(MAPSK)}</div>
+  <p class="muted">${DATA.inv.filter(m=>m.sk.includes(MAPSK)).length} materi dari ${[...new Set(DATA.inv.filter(m=>m.sk.includes(MAPSK)).map(m=>m.dep))].length} departemen.</p></section>
+  ${orphan.length?`<section class="card"><h2>Belum dipetakan ke skenario mana pun</h2>
+   <p class="muted">${orphan.map(m=>esc(m.topik)).join(' · ')}</p>
+   <p class="muted">Materi ini tetap punya bank soal, hanya saja buku panduan tidak mengaitkannya ke satu skenario tertentu.</p></section>`:''}`;
+  document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{MAPSK=+b.dataset.mp;vMap();});
+  document.querySelectorAll('.mn').forEach(g=>g.onclick=()=>{const k=g.dataset.mk;location.hash='#mat';setTimeout(()=>detail(k),0);});
+}
+
+/* ---------- referensi ---------- */
+// Sumber yang benar-benar tercetak di dalam slide atau buku panduan. Jangan tambah entri
+// yang tidak terbaca langsung dari berkasnya.
+const SUMBER=[
+ {m:'saraf-infeksi',t:'Jannis J, Hendrik F. Med J Indonesia 2006;15:236-41',n:'Angka mortalitas meningitis 41,8% dan prediktor kematian'},
+ {m:'mikro-virus',t:'Kemenkes RI. Buku Tata Laksana GPHR Rabies 2023 REV-3',n:'Kategori pajanan WHO dan alur tata laksana gigitan hewan penular rabies'},
+ {m:'mikro-virus',t:'Murray PR et al. Medical Microbiology, 9th ed., Figure 54-4',n:'Bagan patogenesis infeksi enterovirus'},
+ {m:'mikro-virus',t:'Tahmina A. JOJ Public Health 2017;1(4)',n:'Gambar poliovirus'},
+ {m:'ikm-keluarga',t:'UU No 10 tahun 1992',n:'Batasan keluarga dan metoda APGAR Keluarga'},
+ {m:'ikm-keluarga',t:'PP No 21 tahun 1994',n:'Delapan fungsi keluarga'},
+ {m:'ikm-keluarga',t:'Goldenberg, 1980',n:'Sembilan bentuk keluarga'},
+ {m:'ikm-keluarga',t:'Sussman, 1970',n:'Keluarga tradisional dan non tradisional'},
+ {m:'ikm-keluarga',t:'Tikhan dan Voorlies, 1972',n:'Batasan keluarga sebagai kelompok yang terikat emosi sama'},
+ {m:'ikm-keluarga',t:'Dela Cruz. Fundamental of Family Medicine, 1977',n:'Definisi pendekatan keluarga'},
+ {m:'ikm-keluarga',t:'Anies, 2001',n:'Pola kesakitan dan kematian menurut status perkawinan'},
+ {m:'parasit-saraf',t:'WHO, 2010',n:'Ambang hiperparasitemia menurut intensitas transmisi'},
+ {m:'parasit-saraf',t:'Cheesbrough',n:'Derajat parasitemia pada sediaan darah tebal'}
+];
+function vRef(){
+  const deps=[...new Set(DATA.inv.map(m=>m.dep))];
+  const tot=DATA.inv.length, withNote=DATA.inv.filter(m=>m.note&&m.note.length).length;
+  const withOut=DATA.inv.filter(m=>m.out&&m.out.length).length;
+  let h=`<section class="card"><h2>Berkas materi</h2>
+  <p class="muted">${tot} berkas dari folder Drive "3.3". ${withOut} punya outline slide otomatis, ${withNote} punya ringkasan isi. Kolom tautan membuka berkas aslinya di Drive.</p>
+  <div class="row"><input id="rq" class="in" placeholder="Cari topik, file, atau departemen…"></div>
+  <div id="rl"></div></section>
+  <section class="card"><h2>Sumber yang dikutip di dalam slide</h2>
+  <p class="muted">Hanya memuat sumber yang benar-benar tercetak pada slide atau buku panduan dan sudah dibaca langsung. Daftar ini bukan daftar pustaka resmi modul, dan belum tentu lengkap untuk tiap materi.</p>
+  <table class="stack"><thead><tr><th>Sumber</th><th>Dipakai untuk</th><th>Materi</th></tr></thead><tbody>
+  ${SUMBER.map(x=>{const m=matOf(x.m);return `<tr><td><b>${esc(x.t)}</b></td><td>${esc(x.n)}</td><td>${m?esc(m.topik):esc(x.m)}</td></tr>`;}).join('')}
+  </tbody></table></section>
+  <section class="card"><h2>Buku panduan modul</h2>
+  <p class="muted">Rujukan halaman yang dipakai aplikasi ini, semuanya dari buku panduan Modul 3.3.</p>
+  <table class="stack"><thead><tr><th>Bagian</th><th>Halaman</th></tr></thead><tbody>
+  ${SKILLS.map(s=>`<tr><td>${esc(s.n)}</td><td>materi hlm. ${s.h} · ceklist hlm. ${s.hc}</td></tr>`).join('')}
+  <tr><td>Skenario tutorial</td><td>${TUTOR.map(t=>'Skenario '+t.n).join(', ')}</td></tr>
+  </tbody></table></section>`;
+  $('#v').innerHTML=h;
+  const draw=()=>{const q=($('#rq').value||'').toLowerCase();
+   const list=DATA.inv.filter(m=>!q||(m.topik+' '+m.file+' '+m.dep).toLowerCase().includes(q));
+   $('#rl').innerHTML=!list.length?'<p class="warn">Tidak ada berkas yang cocok.</p>':
+    deps.filter(d=>list.some(m=>m.dep===d)).map(d=>`<h3>${esc(d)}</h3>
+    <table class="stack"><thead><tr><th>Topik</th><th>Berkas</th><th>Isi</th><th>Tautan</th></tr></thead><tbody>
+    ${list.filter(m=>m.dep===d).map(m=>`<tr>
+      <td><b>${esc(m.topik)}</b>${m.sk.length?`<br><span class="muted">Skenario ${m.sk.join(', ')}</span>`:''}</td>
+      <td class="mono">${esc(m.file)}</td>
+      <td>${m.n?m.n+' '+m.unit:'<span class="warn">belum terbaca</span>'}<br>
+        <span class="muted">${qOf(m.k).length} soal · ${m.note&&m.note.length?'ada ringkasan':'tanpa ringkasan'}</span></td>
+      <td><a class="btn sm" href="${gdUrl(m.gd)}" target="_blank" rel="noopener">Drive</a>
+        ${m.folder?` <a class="btn sm" href="${gdFolder(m.folder)}" target="_blank" rel="noopener">Folder</a>`:''}</td></tr>`).join('')}
+    </tbody></table>`).join('');};
+  $('#rq').oninput=draw; draw();
+}
+
+
+/* ---------- latihan nalar klinis ---------- */
+let TR=null;
+function trPool(id){
+  const ts=id==='all'?TRAIN:TRAIN.filter(t=>t.id===id);
+  const pool=[];ts.forEach(t=>t.items.forEach((it,i)=>pool.push({t:t,f:it[0],a:it[1],i:i})));
+  return pool;
+}
+function trStart(id){
+  const pool=trPool(id);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  TR={id:id,q:pool,i:0,ok:0,miss:[]}; vTrain();
+}
+function vTrain(){
+  if(!TR){
+    const best=S.train||{};
+    $('#v').innerHTML=`<section class="card"><h2>Latihan nalar klinis</h2>
+    <p class="muted">Tiap butir disalin dari tabel pembanding yang tercetak di slide atau buku panduan, lalu diacak. Tugasmu menentukan butir itu milik sisi yang mana. Ini melatih hal yang paling sering jadi jebakan ujian: membedakan dua hal yang mirip.</p>
+    <div class="row"><button class="btn pri" data-tr="all">Campur semua (${trPool('all').length} butir)</button></div></section>
+    <section class="card"><h2>Pilih satu topik</h2><table class="stack"><thead><tr><th>Topik</th><th>Butir</th><th>Nilai terakhir</th><th></th></tr></thead><tbody>
+    ${TRAIN.map(t=>`<tr><td><b>${esc(t.n)}</b><br><span class="muted">${esc(t.ref)}</span></td>
+     <td>${t.items.length}</td><td>${best[t.id]!=null?best[t.id]+'%':'—'}</td>
+     <td><button class="btn pri sm" data-tr="${t.id}">Mulai</button></td></tr>`).join('')}
+    </tbody></table></section>`;
+    document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>trStart(b.dataset.tr));
+    return;
+  }
+  if(TR.i>=TR.q.length){
+    const pct=Math.round(TR.ok/TR.q.length*100);
+    S.train=S.train||{}; S.train[TR.id]=pct; save();
+    const byT={};TR.miss.forEach(m=>{(byT[m.t.n]=byT[m.t.n]||[]).push(m);});
+    $('#v').innerHTML=`<section class="card"><h2>Selesai</h2>
+    <p class="big">${TR.ok} dari ${TR.q.length} benar · ${pct}%</p>
+    ${TR.miss.length?`<h3>Yang masih tertukar</h3>${Object.entries(byT).map(([n,ms])=>
+      `<p><b>${esc(n)}</b></p><ul class="rec2">${ms.map(m=>`<li>${esc(m.f)}<br><span class="muted">Jawaban benar: ${esc(m.t.sides[m.a])}</span></li>`).join('')}</ul>`).join('')}`
+      :'<p>Tidak ada yang tertukar.</p>'}
+    <div class="row"><button class="btn pri" id="tagain">Ulangi</button><button class="btn" id="tback">Pilih topik lain</button></div></section>
+    ${(TR.id==='all'?TRAIN:TRAIN.filter(t=>t.id===TR.id)).map(trTable).join('')}`;
+    $('#tagain').onclick=()=>trStart(TR.id);
+    $('#tback').onclick=()=>{TR=null;vTrain();};
+    return;
+  }
+  const q=TR.q[TR.i];
+  $('#v').innerHTML=`<section class="card">
+   <p class="muted">Butir ${TR.i+1} dari ${TR.q.length} · benar ${TR.ok}</p>
+   <p class="muted">${esc(q.t.n)}</p>
+   ${q.t.warn?`<p class="warn">${esc(q.t.warn)}</p>`:''}
+   <p class="stem">${esc(q.f)}</p>
+   <div id="tops">${q.t.sides.map((sd,i)=>`<button class="opt" data-ta="${i}">${esc(sd)}</button>`).join('')}</div>
+   <div id="tfb"></div></section>`;
+  document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{
+    const pick=+b.dataset.ta, ok=pick===q.a;
+    if(ok)TR.ok++; else TR.miss.push(q);
+    document.querySelectorAll('[data-ta]').forEach(x=>{x.disabled=true;
+      if(+x.dataset.ta===q.a)x.classList.add('ok'); else if(x===b)x.classList.add('no');});
+    $('#tfb').innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Benar.':'Belum tepat.'}</b>
+     Butir ini milik <b>${esc(q.t.sides[q.a])}</b>.<br><span class="muted">Sumber: ${esc(q.t.ref)}</span></div>
+     <div class="row"><button class="btn pri" id="tnext">${TR.i+1>=TR.q.length?'Lihat hasil':'Lanjut'}</button></div>`;
+    $('#tnext').onclick=()=>{TR.i++;vTrain();};});
+}
+function trTable(t){
+  const rows=t.sides.map((sd,i)=>`<tr><td><b>${esc(sd)}</b></td><td>${t.items.filter(x=>x[1]===i).map(x=>esc(x[0])).join('<br>')||'—'}</td></tr>`).join('');
+  return `<section class="card"><h2>${esc(t.n)}</h2>
+  ${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}
+  <p class="muted">Sumber: ${esc(t.ref)}</p>
+  <table class="stack"><tbody>${rows}</tbody></table></section>`;
+}
+
+
+/* ---------- simulator kasus klinis ---------- */
+let KS=null;
+function ksStart(sk){const k=KASUS.find(x=>x.sk===sk);KS={k:k,i:0,ok:0,ans:[]};vKasus();}
+function vKasus(){
+  if(!KS){
+    const best=S.kasus||{};
+    const unmapped=TUTOR.filter(t=>!KASUS.some(k=>k.sk===t.n));
+    $('#v').innerHTML=`<section class="card"><h2>Simulator kasus klinis</h2>
+    <p class="muted">Tiap kasus memakai teks skenario tutorial apa adanya, lalu menuntunmu melewati langkah penalaran satu per satu. Pembahasan tiap langkah berpijak pada data yang tertulis di skenario atau pada materi kuliah modul ini, bukan pada temuan yang dikarang.</p>
+    <table class="stack"><thead><tr><th>Kasus</th><th>Langkah</th><th>Nilai terakhir</th><th></th></tr></thead><tbody>
+    ${KASUS.map(k=>`<tr><td><b>Skenario ${k.sk}: ${esc(k.n)}</b></td><td>${k.steps.length}</td>
+     <td>${best[k.sk]!=null?best[k.sk]+'%':'—'}</td>
+     <td><button class="btn pri sm" data-ks="${k.sk}">Mulai</button></td></tr>`).join('')}
+    </tbody></table></section>
+    ${unmapped.length?`<section class="card"><h2>Belum ada simulator</h2>
+     <p class="muted">${unmapped.map(t=>`Skenario ${t.n}: ${esc(t.j)}`).join(' · ')}</p>
+     <p class="muted">Inventaris tidak memetakan satu pun materi kuliah ke skenario ini, jadi tidak ada bahan untuk menyusun langkah penalarannya tanpa mengarang.</p></section>`:''}`;
+    document.querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>ksStart(+b.dataset.ks));
+    return;
+  }
+  const k=KS.k;
+  if(KS.i>=k.steps.length){
+    const pct=Math.round(KS.ok/k.steps.length*100);
+    S.kasus=S.kasus||{}; S.kasus[k.sk]=pct; save();
+    $('#v').innerHTML=`<section class="card"><h2>Selesai — Skenario ${k.sk}</h2>
+    <p class="big">${KS.ok} dari ${k.steps.length} benar · ${pct}%</p>
+    <div class="row"><button class="btn pri" id="kagain">Ulangi</button><button class="btn" id="kback">Kasus lain</button></div></section>
+    ${k.steps.map((st,i)=>`<section class="card"><p class="muted">Langkah ${i+1}${KS.ans[i]===st.a?'':' · jawabanmu belum tepat'}</p>
+     <p class="stem">${esc(st.q)}</p><p><b>${esc(st.o[st.a])}</b></p><p>${esc(st.w)}</p>
+     <p class="ref">Materi: ${esc((matOf(st.r)||{}).topik||st.r)}</p></section>`).join('')}`;
+    $('#kagain').onclick=()=>ksStart(k.sk);
+    $('#kback').onclick=()=>{KS=null;vKasus();};
+    return;
+  }
+  const st=k.steps[KS.i];
+  $('#v').innerHTML=`<section class="card"><p class="muted">Skenario ${k.sk} · langkah ${KS.i+1} dari ${k.steps.length} · benar ${KS.ok}</p>
+   <details${KS.i?'':' open'}><summary>Teks skenario</summary><p class="stem">${esc(SK_TEKS[k.sk])}</p></details></section>
+   <section class="card"><p class="stem">${esc(st.q)}</p>
+   <div>${st.o.map((o,i)=>`<button class="opt" data-ka="${i}">${esc(o)}</button>`).join('')}</div>
+   <div id="kfb"></div></section>`;
+  document.querySelectorAll('[data-ka]').forEach(b=>b.onclick=()=>{
+    const pick=+b.dataset.ka, ok=pick===st.a; KS.ans[KS.i]=pick; if(ok)KS.ok++;
+    document.querySelectorAll('[data-ka]').forEach(x=>{x.disabled=true;
+      if(+x.dataset.ka===st.a)x.classList.add('ok'); else if(x===b)x.classList.add('no');});
+    $('#kfb').innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Tepat.':'Belum tepat.'}</b> ${esc(st.w)}
+     <br><span class="ref">Materi: ${esc((matOf(st.r)||{}).topik||st.r)}</span></div>
+     <div class="row"><button class="btn pri" id="knext">${KS.i+1>=k.steps.length?'Lihat hasil':'Langkah berikutnya'}</button></div>`;
+    $('#knext').onclick=()=>{KS.i++;vKasus();};});
+}
+
 /* ---------- skill lab + OSCE ---------- */
 let OSCE=null;
 function vSkill(){
@@ -641,8 +872,12 @@ function featTable(){
    ['Wrong answer notebook','selesai'],['Flashcard spaced repetition','selesai'],['Tutor PBL tracker','selesai'],
    ['Skill lab tracker','selesai — jadwal dan 10 ceklist resmi'],['Performance dan weakness tracker','selesai'],
    ['Coverage matrix','selesai'],['Ekspor/impor backup','selesai'],
-   ['Clinical case simulator','belum tersedia'],['Clinical reasoning trainer','belum tersedia'],
-   ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','belum tersedia'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat','belum tersedia']];
+   ['Clinical case simulator','selesai — '+KASUS.length+' kasus, '+KASUS.reduce((a,k)=>a+k.steps.length,0)+' langkah'],
+   ['Clinical reasoning trainer','selesai — '+TRAIN.length+' topik, '+TRAIN.reduce((a,t)=>a+t.items.length,0)+' butir'],
+   ['Reference manager','selesai — berkas, sumber slide, rujukan buku panduan'],
+   ['Video pembelajaran skill lab','sebagian — pencarian kanal dan sematan manual; video terverifikasi masih 1'],
+   ['Ringkasan isi materi','sebagian — '+DATA.inv.filter(m=>m.note&&m.note.length).length+' dari '+DATA.inv.length+' materi'],
+   ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','selesai — per skenario, dari pemetaan inventaris'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat','belum tersedia']];
   return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;
 }
 
