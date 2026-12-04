@@ -21,26 +21,30 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 | Skill Lab | Jadwal resmi 10 sesi Kelompok 5B, ceklist per keterampilan, evaluasi mandiri |
 | Performance | Nilai per materi dan departemen, grafik perkembangan, rekomendasi |
 | Coverage Matrix | Hitung kebutuhan soal (jumlah materi × 20) dan kekurangannya |
-| Data & Backup | Ekspor/impor JSON, reset, status tiap fitur |
+| Peta Konsep | Skenario → departemen → materi, dari pemetaan inventaris |
+| Simulator Kasus | 4 skenario tutorial, 23 langkah penalaran |
+| Pretest Parasit | 20 soal praktikum parasitologi, 15 dengan ilustrasi skematik, rujukan nomor slide |
+| Glosarium | Istilah dari bank soal |
+| Nalar Klinis | 10 topik pembanding, 118 butir dari tabel di slide |
+| Referensi | Tautan berkas Drive dan sumber yang tercetak di slide |
+| Data & Backup | Ekspor/impor JSON, sinkron akun Claude, reset, status tiap fitur |
 
 ## Status bank soal
 
-Dibangun bertahap. Setiap file materi menargetkan 20 soal tersendiri.
+**600 soal untuk 30 materi (20 per materi), semuanya bertanda tervalidasi.** Setiap soal menyimpan kunci, penjelasan jawaban benar, alasan tiap opsi lain salah, konsep yang diuji, tingkat kesulitan, dan rujukan nomor slide atau halaman sumber. Informasi di luar materi dosen ditandai sebagai pengayaan.
 
-- Kebutuhan: **30 materi × 20 = 600 soal**
-- Tersedia dan tervalidasi: **40 soal** (Mekanisme Pertahanan Jiwa, Peningkatan TIK)
+Komposisi tiap paket 20 soal: 4 konsep, 6 mekanisme, 6 aplikasi klinis, 4 analisis. Kesulitan 4 mudah, 10 sedang, 6 sulit.
 
-Setiap soal menyimpan kunci, penjelasan jawaban benar, alasan tiap opsi lain salah, konsep yang diuji, tingkat kesulitan, dan rujukan nomor slide atau halaman sumber. Informasi di luar materi dosen ditandai sebagai pengayaan.
+## Sinkronisasi
 
-Komposisi tiap paket 20 soal: 4 konsep, 6 mekanisme, 6 aplikasi klinis, 4 analisis. Kesulitan 20% mudah, 50% sedang, 30% sulit.
+Bila dibuka lewat tautan artifact di Claude dan pengguna masuk akun, progres juga disimpan di ruang data pribadi akun pada artifact itu (`data/users/<id>/ml33`), sehingga sama di semua perangkat. Versi GitHub Pages hanya memakai localStorage; pakai ekspor/impor backup.
 
 ## Belum tersedia
 
-- Bank soal 28 materi sisanya
-- Rubrik skill lab resmi untuk 8 dari 10 keterampilan (sisanya kerangka latihan, bukan standar penilaian)
-- Tanggal UAM (diisi manual lewat aplikasi; buku panduan tidak mencantumkannya)
-- Clinical case simulator, clinical reasoning trainer, medical glossary, concept map, OSCE timer
-- Sinkronisasi antar perangkat
+- Tanggal UAM resmi (aplikasi menampilkan perkiraan 4–8 Januari 2027 dari jadwal modul; countdown berjalan setelah tanggal resmi diisi)
+- Ringkasan isi materi: 11 dari 30
+- Video skill lab terverifikasi: 1
+- Simulator kasus untuk Skenario 1 (inventaris tidak memetakan materi ke skenario ini)
 
 ## Menjalankan
 

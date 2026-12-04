@@ -1,4 +1,4 @@
-/* MEDLEARN 3.3 — logika aplikasi. Semua progres disimpan di localStorage browser ini. */
+/* MEDLEARN 3.3 — logika aplikasi. Progres disimpan di localStorage; bila dibuka di Claude dan masuk akun, juga disinkronkan ke ruang data pribadi akun (db artifact). */
 const K='ml33.v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -7,8 +7,9 @@ let DATA={inv:[],q:[]}, S=null;
 const DEF=()=>({
   uam:'', mat:{}, att:[], wrong:[], fc:{}, pbl:{}, skill:{}, plan:{}, notes:{}, lastBackup:''
 });
-function load(){ try{const r=localStorage.getItem(K); S=r?Object.assign(DEF(),JSON.parse(r)):DEF();}catch(e){S=DEF();} }
-function save(){ try{localStorage.setItem(K,JSON.stringify(S));}catch(e){toast('Gagal menyimpan ke browser ini.');} }
+let FRESH=false;
+function load(){ try{const r=localStorage.getItem(K); FRESH=!r; S=r?Object.assign(DEF(),JSON.parse(r)):DEF();}catch(e){S=DEF();} }
+function save(){ S._t=Date.now(); try{localStorage.setItem(K,JSON.stringify(S));}catch(e){toast('Gagal menyimpan ke browser ini.');} syncSoon(); }
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ---------- data statis dari dokumen resmi ---------- */
@@ -64,11 +65,11 @@ function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok
 function daysLeft(){if(!S.uam)return null;const d=Math.ceil((new Date(S.uam+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
-const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
 function go(p){location.hash=p;}
-function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,pre:vPre,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
-  if(p!=='train')TR=null; if(p!=='kasus')KS=null;
+  if(p!=='train')TR=null; if(p!=='kasus')KS=null; if(p!=='pre')PR=null;
   $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
 
 /* ---------- dashboard ---------- */
@@ -99,7 +100,7 @@ function vDash(){
   const h=`
   <div class="grid4">
     ${card('Hari ini',fmt(today()),'')}
-    ${card('UAM', dl===null?'—':(dl>=0?dl+' hari lagi':'sudah lewat'), S.uam?fmt(S.uam):'Tanggal belum diisi (Settings)')}
+    ${card('UAM', dl===null?'—':(dl>=0?dl+' hari lagi':'sudah lewat'), S.uam?fmt(S.uam):'Belum resmi; perkiraan '+UAM_EST)}
     ${card('Materi dipelajari',dipelajari+' / '+DATA.inv.length,'status ≥ Sudah dipelajari')}
     ${card('Akurasi latihan',a.t?a.p+'%':'—',a.t?a.b+' benar dari '+a.t+' soal':'belum ada percobaan')}
   </div>
@@ -842,9 +843,12 @@ function vCov(){
 function vSet(){
   $('#v').innerHTML=`<section class="card"><h2>Tanggal ujian</h2>
   <label class="fl"><span>Tanggal UAM (kosongkan bila belum diumumkan)</span><input type="date" id="uam" class="in" value="${esc(S.uam||'')}"></label>
-  <p class="muted">Buku panduan menyebut modul berjalan 6 minggu: 5 minggu efektif dan 1 minggu ujian, tetapi tidak mencantumkan tanggal UAM. Isi sendiri setelah diumumkan.</p></section>
+  <p class="muted">Buku panduan menyebut modul berjalan 6 minggu: 5 minggu efektif dan 1 minggu ujian, tetapi tidak mencantumkan tanggal UAM. Jadwal tutorial Kelas B dimulai Senin 30 November 2026, jadi perkiraan kasar minggu ujian jatuh sekitar ${esc(UAM_EST)}. Ini hitungan sendiri, bukan pengumuman resmi; libur akhir tahun bisa menggeser jadwal. Countdown hanya berjalan setelah kamu mengisi tanggal resmi.</p></section>
+  <section class="card"><h2>Sinkronisasi antar perangkat</h2>
+  <p>Status: <b id="syncst">${esc(SYNC.msg)}</b></p>
+  <p class="muted">Bila MEDLEARN dibuka di Claude (tautan artifact) dan kamu masuk akun, progres disimpan juga di ruang data pribadi akunmu pada artifact ini, sehingga muncul di HP dan laptop. Ruang ini tidak bisa dibaca orang lain, termasuk pemilik artifact. Bila dua perangkat mengubah data hampir bersamaan, versi yang terakhir disimpan yang dipakai. Versi GitHub Pages tidak ikut sinkron, jadi tetap ekspor backup berkala.</p></section>
   <section class="card"><h2>Backup data</h2>
-  <p class="muted">Progres disimpan di localStorage browser perangkat ini saja. Data tidak tersinkron ke perangkat lain dan bisa hilang jika data situs dihapus. Ekspor berkala.</p>
+  <p class="muted">Salinan lokal ada di localStorage browser perangkat ini dan bisa hilang jika data situs dihapus. Ekspor berkala, terutama bila memakai versi GitHub Pages.</p>
   <p>Backup terakhir: <b>${S.lastBackup||'belum pernah'}</b></p>
   <div class="row"><button class="btn pri" id="exp">Ekspor data (JSON)</button><button class="btn" id="cop">Salin ke clipboard</button>
   <label class="btn" for="imp">Impor data</label><input type="file" id="imp" accept="application/json" hidden></div>
@@ -873,12 +877,49 @@ function featTable(){
    ['Skill lab tracker','selesai — jadwal dan 10 ceklist resmi'],['Performance dan weakness tracker','selesai'],
    ['Coverage matrix','selesai'],['Ekspor/impor backup','selesai'],
    ['Clinical case simulator','selesai — '+KASUS.length+' kasus, '+KASUS.reduce((a,k)=>a+k.steps.length,0)+' langkah'],
+   ['Pretest praktikum parasitologi','selesai — '+PRE.length+' soal, '+PRE.filter(q=>q.f).length+' bergambar'],
    ['Clinical reasoning trainer','selesai — '+TRAIN.length+' topik, '+TRAIN.reduce((a,t)=>a+t.items.length,0)+' butir'],
    ['Reference manager','selesai — berkas, sumber slide, rujukan buku panduan'],
    ['Video pembelajaran skill lab','sebagian — pencarian kanal dan sematan manual; video terverifikasi masih 1'],
    ['Ringkasan isi materi','sebagian — '+DATA.inv.filter(m=>m.note&&m.note.length).length+' dari '+DATA.inv.length+' materi'],
-   ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','selesai — per skenario, dari pemetaan inventaris'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat','belum tersedia']];
+   ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','selesai — per skenario, dari pemetaan inventaris'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat',SYNC.on?'selesai — aktif lewat akun Claude':'sebagian — aktif hanya bila dibuka di Claude dan masuk akun']];
   return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- sinkronisasi lewat ruang data pribadi akun Claude ---------- */
+const UAM_EST='4–8 Januari 2027';
+let SYNC={on:false,msg:'Memeriksa…',ref:null,busy:false,dirty:false},syncT=null;
+const SAFE_RERENDER=['dash','plan','mat','perf','cov','set','wrong','skill','pbl','glos','ref','map'];
+function syncUi(){const el=document.getElementById('syncst');if(el)el.textContent=SYNC.msg;}
+function syncSoon(){if(!SYNC.ref)return;clearTimeout(syncT);syncT=setTimeout(syncPush,2000);}
+function syncPush(){
+  if(!SYNC.ref)return; if(SYNC.busy){SYNC.dirty=true;return;}
+  const j=JSON.stringify(S); if(j.length>250000){SYNC.msg='Data terlalu besar untuk disinkron (>250 KB). Ekspor backup manual.';syncUi();return;}
+  SYNC.busy=true;
+  SYNC.ref.set({t:S._t||0,j:j}).then(()=>{SYNC.msg='Tersinkron dengan akun Claude';SYNC.on=true;})
+   .catch(e=>{const c=e&&e.code;SYNC.msg=c==='invalid_argument'?'Akun ini tidak punya izin menulis di artifact ini; progres hanya tersimpan lokal.':'Gagal sinkron ('+(c||'error')+'); progres tetap tersimpan lokal.';})
+   .finally(()=>{SYNC.busy=false;syncUi();if(SYNC.dirty){SYNC.dirty=false;syncPush();}});
+}
+async function syncInit(){
+  if(typeof claude==='undefined'||!claude||!claude.use){SYNC.msg='Tidak aktif: dibuka di luar Claude. Progres hanya di browser ini.';syncUi();return;}
+  try{
+    const db=await claude.use('db'), user=await claude.use('user'), id=db&&user?await user.id():null;
+    if(!db||!id){SYNC.msg='Tidak aktif: masuk ke akun Claude untuk menyinkronkan.';syncUi();return;}
+    SYNC.ref=db.doc('data/users/'+id+'/ml33');
+    let wait=true; const to=setTimeout(()=>{if(wait){SYNC.msg='Server sinkron belum menjawab; progres tetap tersimpan di perangkat ini.';syncUi();}},10000);
+    SYNC.ref.onSnapshot(snap=>{
+      if(snap.metadata.hasPendingWrites)return;
+      const d=snap.exists?snap.data():null, rt=d&&typeof d.t==='number'?d.t:0, lt=S._t||0;
+      if(!snap.metadata.fromCache){wait=false;clearTimeout(to);}
+      if(d&&typeof d.j==='string'&&(rt>lt||(FRESH&&!snap.metadata.fromCache))){ FRESH=false;
+        try{S=Object.assign(DEF(),JSON.parse(d.j));localStorage.setItem(K,d.j);SYNC.on=true;SYNC.msg='Tersinkron: data terbaru dari perangkat lain dimuat';
+          const p=(location.hash||'#dash').slice(1); if(SAFE_RERENDER.includes(p))router();}catch(e){}
+      }else if(!snap.metadata.fromCache){ FRESH=false;
+        if(rt<lt)syncPush(); else {SYNC.on=true;SYNC.msg='Tersinkron dengan akun Claude';}
+      }
+      syncUi();
+    },e=>{clearTimeout(to);SYNC.ref=null;SYNC.msg='Sinkron berhenti ('+(e&&e.code||'error')+'); progres tetap tersimpan lokal.';syncUi();});
+  }catch(e){SYNC.msg='Tidak aktif ('+(e&&e.code||'error')+'); progres tersimpan lokal.';syncUi();}
 }
 
 /* ---------- init ---------- */
@@ -887,6 +928,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;load();
   // Klik menu halaman yang sedang terbuka tetap memuat ulang halaman itu
   // (hashchange tidak menyala bila hash tidak berubah, misalnya setelah hasil ujian).
   document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{ if(location.hash===a.getAttribute('href')) setTimeout(router,0); });
-  window.addEventListener('hashchange',router); router();
+  window.addEventListener('hashchange',router); router(); syncInit();
   $('#burger').onclick=()=>$('#sb').classList.toggle('open');
 }).catch(e=>{$('#v').innerHTML='<section class="card"><h2>Gagal memuat data</h2><p>data.json tidak terbaca.</p></section>';});

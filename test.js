@@ -18,7 +18,7 @@ const TRAINCOUNT=10;
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===17,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===18,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -403,6 +403,52 @@ const TRAINCOUNT=10;
    return document.querySelector('#v').innerText;});
  ok('Jawaban salah ditandai di rekap',kw.includes('jawabanmu belum tepat'));
  ok('Skor nol dihitung benar pada simulator',kw.includes('0 dari 5 benar'));
+
+ // 18. pretest parasitologi
+ await go('pre');
+ const pr=await pg.evaluate(async()=>{
+   const out={intro:document.querySelector('#v').innerText,svg:0,figs:0,n:0};
+   document.querySelector('#pgo').click();
+   for(let n=0;n<PRE.length;n++){
+     const q=PRE[PR.i]; if(q.f){out.figs++; const f=document.querySelector('figure.pfig svg'); if(f&&f.querySelectorAll('circle,path,ellipse').length>3)out.svg++;}
+     const o=[...document.querySelectorAll('[data-pa]')]; if(!o.length)break;
+     o[n===2?(q.a+1)%5:q.a].click(); out.n++;
+     out.fbok=out.fbok||(n===0&&document.querySelector('#pfb').innerText.includes('Slide'));
+     document.querySelector('#pnext').click();
+   }
+   out.hasil=document.querySelector('#v').innerText; out.saved=S.pre;
+   out.spread=[0,0,0,0,0]; PRE.forEach(q=>out.spread[q.a]++);
+   return out;});
+ ok('Pretest menyebut gambar sebagai ilustrasi skematik',pr.intro.includes('ilustrasi skematik'));
+ ok('Pretest berisi 20 soal, 15 bergambar',pr.n===20&&pr.figs===15,pr.n+' soal, '+pr.figs+' gambar');
+ ok('Semua gambar pretest ter-render sebagai SVG',pr.svg===15,pr.svg+'/15');
+ ok('Pembahasan menyebut nomor slide',!!pr.fbok);
+ ok('Skor pretest dihitung dan disimpan',pr.hasil.includes('19 dari 20 benar')&&pr.saved===95,pr.saved+'%');
+ ok('Soal yang salah muncul di rekap',pr.hasil.includes('Yang perlu diulang (1)'));
+ ok('Posisi kunci pretest tersebar',Math.max(...pr.spread)<=6,pr.spread.join('/'));
+
+ // 19. sinkronisasi (tiruan penyimpanan akun)
+ const mk=async(remote)=>{const q=await b.newPage();
+   await q.evaluateOnNewDocument(r=>{
+     const store={doc:r}; window.__store=store; window.__writes=0;
+     const ref={set:async d=>{window.__writes++;store.doc=JSON.parse(JSON.stringify(d));},
+       onSnapshot:(next)=>{setTimeout(()=>next({exists:!!store.doc,data:()=>store.doc,metadata:{fromCache:false,hasPendingWrites:false}}),50);return()=>{};}};
+     window.claude={use:async n=>n==='db'?{doc:p=>{window.__path=p;return ref;}}:n==='user'?{id:async()=>'u1'}:null};
+   },remote);
+   await q.goto('http://localhost:8765/#set',{waitUntil:'networkidle0'}); await new Promise(r=>setTimeout(r,400)); return q;};
+ const remoteState={t:Date.now()+60000,j:JSON.stringify({uam:'2027-01-05',pre:80,_t:Date.now()+60000})};
+ const q1=await mk(remoteState);
+ const s1=await q1.evaluate(()=>({uam:S.uam,pre:S.pre,path:window.__path,st:document.querySelector('#syncst').innerText,w:window.__writes}));
+ ok('Perangkat baru memuat progres dari akun',s1.uam==='2027-01-05'&&s1.pre===80,JSON.stringify(s1));
+ ok('Data disimpan di ruang pribadi pengguna',s1.path==='data/users/u1/ml33');
+ ok('Status sinkron tampil',s1.st.includes('Tersinkron'),s1.st);
+ const s2=await q1.evaluate(async()=>{S.uam='2027-01-06';save();await new Promise(r=>setTimeout(r,2600));return {w:window.__writes,d:JSON.parse(window.__store.doc.j).uam};});
+ ok('Perubahan lokal dikirim ke akun',s2.w>=1&&s2.d==='2027-01-06',JSON.stringify(s2));
+ await q1.close();
+ const q2=await b.newPage(); await q2.goto('http://localhost:8765/#set',{waitUntil:'networkidle0'}); await new Promise(r=>setTimeout(r,300));
+ const s3=await q2.evaluate(()=>document.querySelector('#syncst').innerText);
+ ok('Di luar Claude, sinkron dinyatakan tidak aktif',s3.includes('Tidak aktif'),s3);
+ await q2.close();
 
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
