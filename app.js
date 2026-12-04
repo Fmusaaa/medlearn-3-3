@@ -452,6 +452,26 @@ const VID={
  s10:{q:'pemeriksaan motorik tonus kekuatan otot neurologi',v:[]}
 };
 const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:'';};
+/* Modul keterampilan tertulis dari kampus lain, isinya dicek lewat pembacaan langsung (Des 2026).
+   Bukan ceklist resmi FK UNWAHAS; ceklist resmi tetap yang ada di halaman ini. */
+const BACA_SRC={
+ unej1:{t:'Modul Keterampilan Medik Semester 5: Neuropsikiatri 1 (FK Universitas Jember, 2019)',u:'https://repository.unej.ac.id/jspui/bitstream/123456789/93227/1/F.%20K_Modul_Nindya%20Shinta%20R_Neuropsikiatri%201.pdf'},
+ unej2:{t:'Modul Keterampilan Medik Semester 5: Neuropsikiatri 2 (FK Universitas Jember, 2019)',u:'https://repository.unej.ac.id/jspui/bitstream/123456789/93228/1/F.%20K_Modul_Nindya%20Shinta%20R_Neuropsikiatri%202.pdf'},
+ unhas6:{t:'Manual 6 CSL IV Neurologi: Pemeriksaan Neurologik Lainnya (FK Universitas Hasanuddin, 2018)',u:'https://kedokteran.med.unhas.ac.id/wp-content/uploads/2018/08/MANUAL-6-CSL-IV-NEUROLOGI.pdf'},
+ unsoed:{t:'Modul Skillab: Pemeriksaan Sensorik, Posisi, Keseimbangan dan Koordinasi (Lab. Keterampilan Medik Unsoed)',u:'https://fk.unsoed.ac.id/wp-content/uploads/modul%20labskill/modul%20B3/Modul%20B3%20-%20Pemeriksaan%20Sensorik.pdf'}};
+const BACA={s1:[['unej1','Anamnesis psikiatri dan pemeriksaan status mental tercantum sebagai kompetensi'],['unej2','Kompetensi yang sama, jilid 2']],
+ s2:[['unej1','Anamnesis psikiatri dan pemeriksaan status mental'],['unej2','Jilid 2']],
+ s3:[['unhas6','Penuntun langkah demi langkah tes Patrick dan kontra-Patrick, beserta interpretasi']],
+ s4:[],
+ s5:[['unsoed','Raba, nyeri, suhu, getar, posisi, stereognosis, grafestesia, diskriminasi dua titik; ceklist skala 0–2 untuk raba, nyeri superfisial, posisi, keseimbangan-koordinasi'],['unej1','Pemeriksaan sistem sensoris tercantum sebagai kompetensi']],
+ s6:[['unej1','Pemeriksaan refleks fisiologis dan patologis tercantum sebagai kompetensi']],
+ s7:[['unej1','Pemeriksaan refleks fisiologis dan patologis']],
+ s8:[['unej1','Pemeriksaan refleks fisiologis dan patologis']],
+ s9:[['unhas6','Penuntun kaku kuduk, Kernig, Brudzinski I–IV, Laseque'],['unej1','Pemeriksaan tanda meningeal tercantum sebagai kompetensi']],
+ s10:[['unej1','Pemeriksaan sistem motorik dan koordinasi tercantum sebagai kompetensi'],['unsoed','Bagian keseimbangan dan koordinasi beserta ceklistnya']]};
+function bacaBlock(k){const L=BACA[k]||[];
+ return `<details class="vid baca"><summary>Bacaan pendamping (${L.length})</summary>${L.length?`<ul class="rec2">${L.map(([s,n])=>`<li><a href="${esc(BACA_SRC[s].u)}" target="_blank" rel="noopener">${esc(BACA_SRC[s].t)}</a><br><span class="muted">${esc(n)}</span></li>`).join('')}</ul>
+ <p class="muted">Modul kampus lain untuk memahami langkah pemeriksaan. Penilaian OSCE tetap mengikuti ceklist resmi FK UNWAHAS di atas.</p>`:'<p class="warn">Belum ada modul tertulis yang terverifikasi untuk keterampilan ini.</p>'}</details>`;}
 function vidBlock(k){
  const d=VID[k]||{q:'',v:[]}, pin=(S.skill[k]||{}).vid||'';
  const list=d.v.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>
@@ -677,14 +697,14 @@ function vKasus(){
     <div class="row"><button class="btn pri" id="kagain">Ulangi</button><button class="btn" id="kback">Kasus lain</button></div></section>
     ${k.steps.map((st,i)=>`<section class="card"><p class="muted">Langkah ${i+1}${KS.ans[i]===st.a?'':' · jawabanmu belum tepat'}</p>
      <p class="stem">${esc(st.q)}</p><p><b>${esc(st.o[st.a])}</b></p><p>${esc(st.w)}</p>
-     <p class="ref">Materi: ${esc((matOf(st.r)||{}).topik||st.r)}</p></section>`).join('')}`;
+     <p class="ref">${st.src?'Sumber: '+esc(st.src):'Materi: '+esc((matOf(st.r)||{}).topik||st.r)}</p></section>`).join('')}`;
     $('#kagain').onclick=()=>ksStart(k.sk);
     $('#kback').onclick=()=>{KS=null;vKasus();};
     return;
   }
   const st=k.steps[KS.i];
   $('#v').innerHTML=`<section class="card"><p class="muted">Skenario ${k.sk} · langkah ${KS.i+1} dari ${k.steps.length} · benar ${KS.ok}</p>
-   <details${KS.i?'':' open'}><summary>Teks skenario</summary><p class="stem">${esc(SK_TEKS[k.sk])}</p></details></section>
+   ${k.note&&!KS.i?`<p class="muted">${esc(k.note)}</p>`:''}<details${KS.i?'':' open'}><summary>Teks skenario</summary><p class="stem">${esc(SK_TEKS[k.sk])}</p></details></section>
    <section class="card"><p class="stem">${esc(st.q)}</p>
    <div>${st.o.map((o,i)=>`<button class="opt" data-ka="${i}">${esc(o)}</button>`).join('')}</div>
    <div id="kfb"></div></section>`;
@@ -693,7 +713,7 @@ function vKasus(){
     document.querySelectorAll('[data-ka]').forEach(x=>{x.disabled=true;
       if(+x.dataset.ka===st.a)x.classList.add('ok'); else if(x===b)x.classList.add('no');});
     $('#kfb').innerHTML=`<div class="fb ${ok?'y':'n'}"><b>${ok?'Tepat.':'Belum tepat.'}</b> ${esc(st.w)}
-     <br><span class="ref">Materi: ${esc((matOf(st.r)||{}).topik||st.r)}</span></div>
+     <br><span class="ref">${st.src?'Sumber: '+esc(st.src):'Materi: '+esc((matOf(st.r)||{}).topik||st.r)}</span></div>
      <div class="row"><button class="btn pri" id="knext">${KS.i+1>=k.steps.length?'Lihat hasil':'Langkah berikutnya'}</button></div>`;
     $('#knext').onclick=()=>{KS.i++;vKasus();};});
 }
@@ -717,7 +737,7 @@ function vSkill(){
    <p>${esc(s.t)}</p>
    <div class="row"><button class="btn pri" data-osce="${s.k}">Mulai latihan OSCE bertimer</button>
    ${sc?`<span class="tag ok">Latihan terakhir ${sc}%</span>`:''}</div>
-   ${vidBlock(s.k)}
+   ${vidBlock(s.k)}${bacaBlock(s.k)}
    <details><summary>Lihat ${s.c.length} langkah ceklist</summary>${ckList(s,d,false)}</details>
    <label class="fl"><span>Kesalahan saya saat latihan</span><textarea class="in ta" data-sn="${s.k}" placeholder="…">${esc(d.note||'')}</textarea></label>
    <label class="fl"><span>Evaluasi</span><select class="in" data-se="${s.k}"><option value="">— belum dilatih —</option>${['Belum bisa','Bisa dengan bantuan','Bisa mandiri','Lancar dan runtut'].map(x=>`<option${d.ev===x?' selected':''}>${x}</option>`).join('')}</select></label></section>`;});
@@ -882,6 +902,7 @@ function featTable(){
    ['Clinical reasoning trainer','selesai — '+TRAIN.length+' topik, '+TRAIN.reduce((a,t)=>a+t.items.length,0)+' butir'],
    ['Reference manager','selesai — berkas, sumber slide, rujukan buku panduan'],
    ['Video pembelajaran skill lab','sebagian — pencarian kanal dan sematan manual; video terverifikasi masih 1'],
+   ['Bacaan pendamping skill lab','selesai — 4 modul kampus lain terverifikasi untuk 9 dari 10 keterampilan'],
    ['Ringkasan isi materi berpoin',(DATA.inv.every(m=>m.sum&&m.sum.length)?'selesai — ':'sebagian — ')+DATA.inv.filter(m=>m.sum&&m.sum.length).length+' dari '+DATA.inv.length+' materi'],
    ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','selesai — per skenario, dari pemetaan inventaris'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat',SYNC.on?'selesai — aktif lewat akun Claude':'sebagian — aktif hanya bila dibuka di Claude dan masuk akun']];
   return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;

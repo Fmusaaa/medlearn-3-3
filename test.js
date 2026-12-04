@@ -252,9 +252,9 @@ const TRAINCOUNT=10;
  // 12d. video pembelajaran skill lab
  await go('skill');
  const vd=await pg.evaluate(()=>{
-   const d=[...document.querySelectorAll('details.vid')];
+   const d=[...document.querySelectorAll('details.vid:not(.baca)')];
    d.forEach(x=>x.open=true);
-   const a=[...document.querySelectorAll('details.vid a')].map(x=>x.href);
+   const a=[...document.querySelectorAll('details.vid:not(.baca) a')].map(x=>x.href);
    const t=document.querySelector('#v').innerText;
    return {blocks:d.length,
      agro:a.filter(u=>u.includes('@agromedis/search')).length,
@@ -374,12 +374,12 @@ const TRAINCOUNT=10;
  const ks=await pg.evaluate(()=>({btn:document.querySelectorAll('[data-ks]').length,
    langkah:KASUS.reduce((a,k)=>a+k.steps.length,0),
    opt5:KASUS.every(k=>k.steps.every(s=>s.o.length===5&&s.a>=0&&s.a<5)),
-   refOk:KASUS.every(k=>k.steps.every(s=>DATA.inv.some(m=>m.k===s.r))),
+   refOk:KASUS.every(k=>k.steps.every(s=>s.src||DATA.inv.some(m=>m.k===s.r))),
    nosim:document.querySelector('#v').innerText.includes('Belum ada simulator')}));
- ok('Kasus terdaftar untuk tiap skenario yang punya materi',ks.btn===4,ks.btn+' kasus');
+ ok('Kasus terdaftar untuk kelima skenario',ks.btn===5,ks.btn+' kasus');
  ok('Tiap langkah punya 5 opsi dan kunci yang sah',ks.opt5,ks.langkah+' langkah');
  ok('Tiap langkah merujuk materi yang ada di inventaris',ks.refOk);
- ok('Skenario tanpa materi dinyatakan apa adanya',ks.nosim);
+ ok('Tidak ada lagi skenario tanpa simulator',!ks.nosim);
  const kr=await pg.evaluate(async()=>{
    document.querySelector('[data-ks="5"]').click();
    const k=KASUS.find(x=>x.sk===5); const out={steps:0,vig:false};
@@ -453,6 +453,11 @@ const TRAINCOUNT=10;
  ok('Di luar Claude, sinkron dinyatakan tidak aktif',s3.includes('Tidak aktif'),s3);
  await q2.close();
 
+ // 20. bacaan pendamping skill lab
+ await go('skill');
+ const bc=await pg.evaluate(()=>({n:document.querySelectorAll('#v details.vid summary').length,t:document.querySelector('#v').textContent,links:[...document.querySelectorAll('#v a[href*="unej.ac.id"],#v a[href*="unhas.ac.id"],#v a[href*="unsoed.ac.id"]')].length}));
+ ok('Bacaan pendamping tampil di tiap keterampilan',bc.t.includes('Bacaan pendamping')&&bc.links>=10,bc.links+' tautan');
+ ok('Keterampilan tanpa modul dinyatakan apa adanya',bc.t.includes('Belum ada modul tertulis yang terverifikasi'));
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');

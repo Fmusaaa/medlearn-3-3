@@ -2,6 +2,25 @@
    skenario buku panduan atau pada materi yang isinya sudah dibaca langsung.
    Jangan menambah temuan klinis yang tidak tertulis di skenario. */
 const KASUS=[
+{sk:1,n:'Nyeri kepala',note:'Inventaris tidak punya slide kuliah khusus nyeri kepala primer. Langkah 1–4 dan 6 berpijak pada teks skenario dan sumber luar yang tercantum; langkah 5 memakai slide Peningkatan TIK.',steps:[
+ {q:'Mahasiswi 21 tahun dengan nyeri kepala berulang 6–7 kali, tiap serangan 4–6 jam, unilateral, berdenyut, sedang–berat, disertai mual, fotofobia, dan fonofobia, tanpa disebut adanya aura. Diagnosis kerja yang paling sesuai adalah:',
+  o:['Tension-type headache episodik','Nyeri kepala klaster','Migren tanpa aura','Migren dengan aura','Nyeri kepala akibat peningkatan tekanan intrakranial'],a:2,
+  w:'Kriteria migren tanpa aura ICHD-3: minimal 5 serangan; durasi 4–72 jam; minimal 2 dari 4 ciri nyeri (unilateral, berdenyut, intensitas sedang–berat, diperberat atau membuat menghindari aktivitas rutin); minimal 1 dari mual/muntah atau fotofobia bersama fonofobia; tidak lebih baik dijelaskan diagnosis lain. Skenario memenuhi semuanya dan tidak menyebut aura.',src:'ICHD-3, Headache Classification Committee IHS, Cephalalgia 2018;38(1):1-211'},
+ {q:'Kumpulan data skenario yang paling kuat menyingkirkan tension-type headache adalah:',
+  o:['Usia 21 tahun dan berjenis kelamin perempuan','Nyeri unilateral berdenyut, sedang–berat, disertai mual','Serangan berulang beberapa kali','Tekanan darah 130/80 mmHg','Muncul saat menjelang ujian'],a:1,
+  w:'Tension-type headache khasnya bilateral, menekan atau mengikat (tidak berdenyut), ringan–sedang, tidak diperberat aktivitas rutin, dan tidak disertai mual; paling banyak hanya salah satu dari fotofobia atau fonofobia. Stres menjelang ujian dapat mencetuskan keduanya sehingga tidak membedakan.',src:'ICHD-3, Headache Classification Committee IHS, Cephalalgia 2018;38(1):1-211'},
+ {q:'Mengapa nyeri kepala klaster kurang sesuai untuk pasien ini?',
+  o:['Klaster hanya terjadi pada usia di atas 50 tahun','Klaster selalu bilateral','Serangan klaster berlangsung 15–180 menit dan disertai gejala otonom kranial ipsilateral, sedangkan pasien 4–6 jam tanpa gejala otonom','Klaster tidak pernah berulang','Klaster selalu disertai aura visual'],a:2,
+  w:'Nyeri kepala klaster: nyeri berat unilateral orbital, supraorbital, atau temporal selama 15–180 menit bila tidak diobati, disertai gejala otonom ipsilateral (injeksi konjungtiva, lakrimasi, kongesti hidung, rinore, ptosis, miosis, edema kelopak) atau gelisah. Durasi 4–6 jam dan tidak adanya gejala otonom di skenario tidak cocok.',src:'ICHD-3, Headache Classification Committee IHS, Cephalalgia 2018;38(1):1-211'},
+ {q:'Berapa jumlah serangan minimal yang disyaratkan untuk menegakkan migren tanpa aura?',
+  o:['1 serangan','2 serangan','3 serangan','5 serangan','10 serangan'],a:3,
+  w:'Kriteria A migren tanpa aura adalah minimal 5 serangan yang memenuhi kriteria lain. Skenario menyebut 6–7 kali dalam beberapa hari ini, jadi kriteria jumlah terpenuhi.',src:'ICHD-3, Headache Classification Committee IHS, Cephalalgia 2018;38(1):1-211'},
+ {q:'Bila pada pemantauan berikutnya muncul temuan di bawah ini, mana yang paling mengarah ke peningkatan tekanan intrakranial sehingga perlu dievaluasi lebih lanjut?',
+  o:['Mual yang mendahului muntah saat serangan','Fotofobia saat serangan','Muntah tanpa didahului mual, dapat proyektil, disertai perubahan tingkat kesadaran','Nyeri berdenyut yang membaik setelah tidur','Nadi 100 kali/menit saat nyeri'],a:2,
+  w:'Slide Peningkatan TIK: sakit kepala yang memburuk pagi hari dan diperberat aktivitas, muntah tanpa didahului mual dan mungkin proyektil, serta perubahan tingkat kesadaran sebagai indikator paling sensitif. Pasien saat ini GCS E4M6V5 dan mualnya mendahului, sehingga belum mengarah ke TIK.',r:'saraf-tik'},
+ {q:'Untuk mengatasi serangan migren intensitas sedang–berat pada pasien ini, pilihan obat akut yang sesuai rekomendasi adalah:',
+  o:['Manitol intravena','Deksametason dosis tinggi','NSAID atau parasetamol sebagai lini pertama, triptan bila tidak respons','Opioid sebagai lini pertama','Karbamazepin'],a:2,
+  w:'Konsensus European Headache Federation menempatkan analgesik sederhana (NSAID, parasetamol) sebagai lini pertama terapi akut, dan triptan bila analgesik sederhana tidak cukup. Opioid tidak dianjurkan untuk migren. Manitol dan deksametason adalah terapi edema serebri, bukan migren. Edukasi juga mencakup mengenali pencetus, di sini stres menjelang ujian.',src:'Eigenbrodt AK dkk., Diagnosis and management of migraine in ten steps, Nat Rev Neurol 2021;17:501-14'}]},
 {sk:2,n:'Berdiam diri dan bunuh diri',steps:[
  {q:'Pasien mudah lelah meskipun tanpa aktivitas dan tidak berminat melakukan aktivitas meskipun itu hobinya. Istilah psikopatologi untuk kehilangan minat dan kesenangan ini adalah:',
   o:['Anhedonia','Aleksitimia','Disforia','Afek mendatar','Depersonalisasi'],a:0,
@@ -79,3 +98,5 @@ const KASUS=[
   o:['Cairan serebrospinal','Darah vena perifer','Swab nasofaring','Urine pancar tengah','Biopsi jaringan otak'],a:0,
   w:'Petunjuk praktikum menyatakan cairan serebrospinal merupakan spesimen utama untuk diagnosis infeksi SSP, dan penanganannya harus tepat agar viabilitas mikroorganisme dipertahankan. Kultur darah dipakai sebagai penunjang.',r:'mikro-praktikum'}]}
 ];
+// acak urutan pilihan secara deterministik agar posisi kunci tersebar
+(function(){let s=7;KASUS.forEach(k=>k.steps.forEach(q=>{const idx=[0,1,2,3,4];for(let i=4;i>0;i--){s=(s*1103515245+12345)%2147483648;const j=Math.floor(s/2147483648*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}q.o=idx.map(t=>q.o[t]);q.a=idx.indexOf(q.a);}));})();

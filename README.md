@@ -22,7 +22,7 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 | Performance | Nilai per materi dan departemen, grafik perkembangan, rekomendasi |
 | Coverage Matrix | Hitung kebutuhan soal (jumlah materi × 20) dan kekurangannya |
 | Peta Konsep | Skenario → departemen → materi, dari pemetaan inventaris |
-| Simulator Kasus | 4 skenario tutorial, 23 langkah penalaran |
+| Simulator Kasus | 5 skenario tutorial, 29 langkah penalaran (Skenario 1 bersumber ICHD-3 dan konsensus EHF karena tidak ada slide khusus nyeri kepala) |
 | Pretest Parasit | 20 soal praktikum parasitologi, 15 dengan ilustrasi skematik, rujukan nomor slide |
 | Glosarium | Istilah dari bank soal |
 | Nalar Klinis | 10 topik pembanding, 118 butir dari tabel di slide |
@@ -43,8 +43,7 @@ Bila dibuka lewat tautan artifact di Claude dan pengguna masuk akun, progres jug
 
 - Tanggal UAM resmi (aplikasi menampilkan perkiraan 4–8 Januari 2027 dari jadwal modul; countdown berjalan setelah tanggal resmi diisi)
 - (Ringkasan isi materi sudah lengkap: 30 dari 30, berpoin per bagian)
-- Video skill lab terverifikasi: 1
-- Simulator kasus untuk Skenario 1 (inventaris tidak memetakan materi ke skenario ini)
+- Video skill lab terverifikasi: 1 (sebagai gantinya ada 4 modul tertulis kampus lain sebagai bacaan pendamping untuk 9 dari 10 keterampilan)
 
 ## Menjalankan
 
