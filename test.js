@@ -245,6 +245,40 @@ const ok=(n,c,d='')=>{(c?PASS:FAIL).push(n+(d?' — '+d:''));console.log((c?'PAS
  ok('Planner memakai jadwal skill lab resmi',plx.s4&&!plx.warn);
  ok('Jumat tanpa skill lab ditandai kosong',plx.nat);
 
+ // 12d. video pembelajaran skill lab
+ await go('skill');
+ const vd=await pg.evaluate(()=>{
+   const d=[...document.querySelectorAll('details.vid')];
+   d.forEach(x=>x.open=true);
+   const a=[...document.querySelectorAll('details.vid a')].map(x=>x.href);
+   const t=document.querySelector('#v').innerText;
+   return {blocks:d.length,
+     agro:a.filter(u=>u.includes('@agromedis/search')).length,
+     cari:a.filter(u=>u.includes('results?search_query')).length,
+     ubaya:t.includes('BEM FK UBAYA'),
+     vid:a.filter(u=>/watch\?v=[\w-]{11}/.test(u)).length,
+     pin:document.querySelectorAll('[data-sv]').length,
+     honest:t.includes('belum menemukan video keterampilan klinis'),
+     empty:(t.match(/Belum ada video terverifikasi/g)||[]).length};});
+ ok('Tiap keterampilan punya blok video',vd.blocks===10,vd.blocks+' blok');
+ ok('Tiap blok punya pencarian kanal Agromedis TV',vd.agro===10,vd.agro+'');
+ ok('Tiap blok punya pencarian YouTube umum',vd.cari===10,vd.cari+'');
+ ok('Tiap blok punya kolom sematan video',vd.pin===10,vd.pin+'');
+ ok('Video terverifikasi mencantumkan kanalnya',vd.ubaya);
+ ok('Semua tautan video berbentuk URL YouTube sah',vd.vid===3,vd.vid+' tautan');
+ ok('Keterbatasan kanal Agromedis TV dinyatakan apa adanya',vd.honest);
+ ok('Keterampilan tanpa video dinyatakan apa adanya',vd.empty===7,vd.empty+' blok kosong');
+ const pinned=await pg.evaluate(()=>{const i=document.querySelector('[data-sv="s9"]');
+   i.value='https://www.youtube.com/watch?v=XGoIrz1Sj8w';i.dispatchEvent(new Event('change'));
+   const d=document.querySelector('details.vid[open]');
+   return !!d && document.querySelector('#v').innerText.includes('Buka video yang saya sematkan');});
+ ok('Video sematan tersimpan dan muncul kembali',pinned);
+ const bad=await pg.evaluate(()=>{const i=document.querySelector('[data-sv="s9"]');
+   i.value='https://contoh.id/bukan-video';i.dispatchEvent(new Event('change'));
+   return document.querySelector('#v').innerText.includes('bukan tautan video YouTube');});
+ ok('URL yang bukan video YouTube ditolak dengan jelas',bad);
+ await pg.evaluate(()=>{const i=document.querySelector('[data-sv="s9"]');i.value='';i.dispatchEvent(new Event('change'));});
+
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');

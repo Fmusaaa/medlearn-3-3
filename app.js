@@ -425,6 +425,46 @@ function vPbl(){
   document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>startSesi({sk:b.dataset.sx,mode:'practice',n:20,label:'Skenario '+b.dataset.sx}));
 }
 
+
+/* ---------- video pembelajaran skill lab ---------- */
+let VOPEN=null;
+const AGRO='https://www.youtube.com/@agromedis';
+const ytAgro=q=>AGRO+'/search?query='+encodeURIComponent(q);
+const ytCari=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+// VID[k] = {q: kata kunci pencarian, v: [{u:url, t:judul, ch:kanal, n:cakupan}]}
+// v hanya berisi video yang sudah diverifikasi judul dan kanalnya. Jangan tambah link tanpa verifikasi.
+const VID={
+ s1:{q:'anamnesis psikiatri wawancara psikiatri',v:[]},
+ s2:{q:'pemeriksaan status mental psikiatri',v:[]},
+ s3:{q:'pemeriksaan patrick kontra patrick sakroiliaka',v:[]},
+ s4:{q:'pemeriksaan tingkat kesadaran kualitatif kuantitatif',v:[]},
+ s5:{q:'pemeriksaan sensorik neurologi raba nyeri suhu propioseptif',v:[]},
+ s6:{q:'pemeriksaan refleks fisiologis biseps triseps patella achilles',v:[
+   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Refleks biseps, triseps, brachioradialis, patella, achilles'}]},
+ s7:{q:'pemeriksaan refleks patologis hoffman tromner klonus rossolimo',v:[
+   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Hoffmann-Tromner; Rossolimo dan Mendel-Bechterew tidak disebut di deskripsi'}]},
+ s8:{q:'pemeriksaan refleks patologis babinski chaddock oppenheim gordon schaeffer',v:[
+   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Babinski, Chaddock, Oppenheim, Gordon, Schaeffer, Gonda'}]},
+ s9:{q:'pemeriksaan rangsang meningeal kaku kuduk brudzinski kernig laseque',v:[]},
+ s10:{q:'pemeriksaan motorik tonus kekuatan otot neurologi',v:[]}
+};
+const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:'';};
+function vidBlock(k){
+ const d=VID[k]||{q:'',v:[]}, pin=(S.skill[k]||{}).vid||'';
+ const list=d.v.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>
+   <span class="muted"> — ${esc(x.ch)}</span><br><span class="muted">${esc(x.n)}</span></li>`).join('');
+ return `<details class="vid"${VOPEN===k?' open':''}><summary>Video pembelajaran</summary>
+  <div class="row"><a class="btn" href="${esc(ytAgro(d.q))}" target="_blank" rel="noopener">Cari di Agromedis TV</a>
+  <a class="btn" href="${esc(ytCari(d.q+' skill lab kedokteran'))}" target="_blank" rel="noopener">Cari di YouTube</a></div>
+  ${list?`<p class="muted" style="margin-top:10px">Video terverifikasi:</p><ul class="rec2">${list}</ul>`
+        :`<p class="warn" style="margin-top:10px">Belum ada video terverifikasi. Cari lewat tombol di atas, lalu sematkan di bawah.</p>`}
+  <label class="fl"><span>Sematkan video pilihan saya (tempel URL YouTube)</span>
+   <input class="in" data-sv="${k}" value="${esc(pin)}" placeholder="https://www.youtube.com/watch?v=..."></label>
+  ${pin&&ytId(pin)?`<p><a href="${esc(pin)}" target="_blank" rel="noopener">Buka video yang saya sematkan</a></p>`
+    :(pin?`<p class="warn">URL itu bukan tautan video YouTube yang dikenali.</p>`:'')}
+ </details>`;
+}
+
 /* ---------- skill lab + OSCE ---------- */
 let OSCE=null;
 function vSkill(){
@@ -435,6 +475,7 @@ function vSkill(){
   ${SKILLAB.map(x=>`<tr${x[0]===today()?' class="now"':''}><td>${esc(fmt(x[0]))}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td><td>${esc(x[3])}</td></tr>`).join('')}
   </tbody></table>
   <label class="fl"><span>Catatan tambahan</span><textarea class="in ta" id="sjad" placeholder="Ruangan, perubahan jadwal, dsb.">${esc(S.notes.__skilljadwal||'')}</textarea></label>
+  <p class="muted">Tiap keterampilan punya blok <b>Video pembelajaran</b>. Per 4 Desember 2026, penelusuran belum menemukan video keterampilan klinis neurologi atau psikiatri di kanal <b>Agromedis TV FK UNEJ</b> — isi kanal itu didominasi podcast Bincang Agromedis, webinar, dan dokumentasi kegiatan. Karena itu tombolnya melakukan <i>pencarian</i> di kanal tersebut, bukan menautkan video yang belum tentu ada. Kalau kamu menemukan videonya, tempel URL-nya di kolom sematan supaya tersimpan.</p>
   <p class="muted">Seluruh keterampilan modul ini berada pada level kompetensi 4A. Ceklist di bawah disalin dari lembar penilaian resmi buku panduan, dengan skor 0 = tidak dilakukan, 1 = dilakukan tapi kurang lengkap, 2 = dilakukan lengkap.</p></section>`;
   ord.forEach(s=>{const d=S.skill[s.k]||{}, jd=slOf(s.k), sc=skScore(s.k);
    h+=`<section class="card"><h2>${esc(s.n)}</h2>
@@ -443,6 +484,7 @@ function vSkill(){
    <p>${esc(s.t)}</p>
    <div class="row"><button class="btn pri" data-osce="${s.k}">Mulai latihan OSCE bertimer</button>
    ${sc?`<span class="tag ok">Latihan terakhir ${sc}%</span>`:''}</div>
+   ${vidBlock(s.k)}
    <details><summary>Lihat ${s.c.length} langkah ceklist</summary>${ckList(s,d,false)}</details>
    <label class="fl"><span>Kesalahan saya saat latihan</span><textarea class="in ta" data-sn="${s.k}" placeholder="…">${esc(d.note||'')}</textarea></label>
    <label class="fl"><span>Evaluasi</span><select class="in" data-se="${s.k}"><option value="">— belum dilatih —</option>${['Belum bisa','Bisa dengan bantuan','Bisa mandiri','Lancar dan runtut'].map(x=>`<option${d.ev===x?' selected':''}>${x}</option>`).join('')}</select></label></section>`;});
@@ -450,6 +492,7 @@ function vSkill(){
   $('#sjad').onchange=e=>{S.notes.__skilljadwal=e.target.value;save();toast('Disimpan.');};
   document.querySelectorAll('[data-sn]').forEach(t=>t.onchange=()=>{const k=t.dataset.sn;S.skill[k]=S.skill[k]||{};S.skill[k].note=t.value;save();toast('Disimpan.');});
   document.querySelectorAll('[data-se]').forEach(t=>t.onchange=()=>{const k=t.dataset.se;S.skill[k]=S.skill[k]||{};S.skill[k].ev=t.value;save();});
+  document.querySelectorAll('[data-sv]').forEach(t=>t.onchange=()=>{const k=t.dataset.sv;S.skill[k]=S.skill[k]||{};S.skill[k].vid=t.value.trim();VOPEN=k;save();toast(t.value.trim()?'Video disematkan.':'Sematan dihapus.');vSkill();});
   document.querySelectorAll('[data-osce]').forEach(b=>b.onclick=()=>osceStart(b.dataset.osce));
 }
 const skOf=k=>SKILLS.find(x=>x.k===k);
