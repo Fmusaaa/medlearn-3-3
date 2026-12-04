@@ -177,20 +177,23 @@ const TRAINCOUNT=10;
  ok('Semua tautan Drive berbentuk ID file yang sah',mt.bad===0);
  await pg.evaluate(()=>document.querySelector('[data-det="saraf-stroke"]').click());
  await new Promise(r=>setTimeout(r,250));
- const dt=await pg.evaluate(()=>({t:document.querySelector('#v').innerText,
+ const dt=await pg.evaluate(()=>({t:document.querySelector('#v').innerText,all:document.querySelector('#v').textContent,secs:document.querySelectorAll('#v details.sumd').length,
    li:document.querySelectorAll('#v ol.rec li').length,
    dr:document.querySelector('#v a[href*="drive.google.com/file"]')?.href||'',
    fo:!!document.querySelector('#v a[href*="drive.google.com/drive/folders"]')}));
  ok('Detail materi memuat tautan file Drive',dt.dr.includes('1mxzjCcpEeOOowOJLZw7luOT7wfSjhKi6'));
  ok('Detail materi memuat tautan folder departemen',dt.fo);
  ok('Daftar isi slide dirender',dt.li===25,dt.li+' judul');
- ok('Ringkasan materi yang sudah dibaca tampil',dt.t.includes('luxury perfusion'));
+ ok('Ringkasan materi yang sudah dibaca tampil',dt.all.includes('luxury perfusion'));
+ ok('Ringkasan berpoin dibagi per bagian',dt.secs>=6,dt.secs+' bagian');
  ok('Rekaman kuliah ikut ditautkan',dt.t.includes('Rekaman kuliah'));
  await go('mat');
  await pg.evaluate(()=>document.querySelector('[data-det="parasit-saraf"]').click());
  await new Promise(r=>setTimeout(r,250));
- const dt2=await pg.evaluate(()=>document.querySelector('#v').innerText);
+ const dt2=await pg.evaluate(()=>document.querySelector('#v').textContent);
  ok('Ringkasan parasit lengkap',dt2.includes('Naegleria')&&dt2.includes('PfEMP-1'));
+ ok('Semua materi punya ringkasan berpoin',await pg.evaluate(()=>DATA.inv.every(m=>m.sum&&m.sum.length>=3)));
+ ok('Tombol buka semua bagian bekerja',await pg.evaluate(()=>{document.querySelector('#sumall').click();return [...document.querySelectorAll('details.sumd')].every(d=>d.open);}));
  ok('Outline parasit tersedia',!dt2.includes('Outline otomatis tidak tersedia'));
 
  // 13. coverage

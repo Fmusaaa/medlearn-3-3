@@ -42,7 +42,7 @@ Bila dibuka lewat tautan artifact di Claude dan pengguna masuk akun, progres jug
 ## Belum tersedia
 
 - Tanggal UAM resmi (aplikasi menampilkan perkiraan 4–8 Januari 2027 dari jadwal modul; countdown berjalan setelah tanggal resmi diisi)
-- Ringkasan isi materi: 11 dari 30
+- (Ringkasan isi materi sudah lengkap: 30 dari 30, berpoin per bagian)
 - Video skill lab terverifikasi: 1
 - Simulator kasus untuk Skenario 1 (inventaris tidak memetakan materi ke skenario ini)
 

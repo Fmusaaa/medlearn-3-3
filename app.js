@@ -198,7 +198,7 @@ function detail(k){
   <div class="row"><a class="btn pri" href="${gdUrl(m.gd)}" target="_blank" rel="noopener">Buka file di Drive</a>
   ${m.folder?`<a class="btn" href="${gdFolder(m.folder)}" target="_blank" rel="noopener">Folder ${esc(m.dep)}</a>`:''}
   ${(m.extra||[]).map(x=>`<a class="btn" href="${gdUrl(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('')}</div>
-  ${m.note?`<h3>Ringkasan isi materi</h3><p>${esc(m.note)}</p><p class="muted">Ringkasan ini disusun dari isi slide saat menyusun bank soal materi ini.</p>`:
+  ${m.sum&&m.sum.length?`<h3>Ringkasan isi materi</h3><p class="muted">Disusun per poin dari seluruh isi slide (${m.sum.reduce((a,x)=>a+x.p.length,0)} poin). Ketuk judul bagian untuk membuka.</p>${m.sum.map((x,i)=>`<details class="sumd"${i<2?' open':''}><summary>${esc(x.h)}</summary><ul class="sum">${x.p.map(t=>t.startsWith('↳ ')?`<li class="sub">${esc(t.slice(2))}</li>`:`<li>${esc(t)}</li>`).join('')}</ul></details>`).join('')}<div class="row"><button class="btn sm" id="sumall">Buka semua bagian</button></div>`:m.note?`<h3>Ringkasan isi materi</h3><p>${esc(m.note)}</p><p class="muted">Ringkasan ini disusun dari isi slide saat menyusun bank soal materi ini.</p>`:
     '<h3>Ringkasan isi materi</h3><p class="warn">Belum ada ringkasan untuk materi ini. Ringkasan baru ditulis setelah seluruh slidenya dibaca untuk menyusun bank soal, supaya isinya tidak dikarang.</p>'}
   <h3>Daftar isi slide${m.n?` (${m.n} ${esc(m.unit)})`:''}</h3>
   ${outlineBlock(m)}
@@ -207,6 +207,7 @@ function detail(k){
   <div class="row">${n?`<button class="btn pri" id="lat">Latihan ${n} soal</button><button class="btn" id="fcb">Flashcard materi ini</button>`:'<span class="warn">Bank soal materi ini belum dibuat.</span>'}</div></section>`;
   $('#bk').onclick=()=>vMat();
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mat[k]=Object.assign(st(k),{paham:+b.dataset.p});save();detail(k);});
+  const sa=document.getElementById('sumall'); if(sa)sa.onclick=()=>document.querySelectorAll('details.sumd').forEach(d=>d.open=true);
   $('#nt').onchange=e=>{S.notes[k]=e.target.value;S.mat[k]=Object.assign(st(k),{catatan:e.target.value?1:0});save();toast('Catatan disimpan.');};
   if(n){$('#lat').onclick=()=>startSesi({mats:[k],mode:'practice',n:qOf(k).length});$('#fcb').onclick=()=>{go('fc');setTimeout(()=>{$('#fcm').value=k;$('#fcm').onchange();},50);};}
 }
@@ -544,7 +545,7 @@ const SUMBER=[
 ];
 function vRef(){
   const deps=[...new Set(DATA.inv.map(m=>m.dep))];
-  const tot=DATA.inv.length, withNote=DATA.inv.filter(m=>m.note&&m.note.length).length;
+  const tot=DATA.inv.length, withNote=DATA.inv.filter(m=>(m.sum&&m.sum.length)||(m.note&&m.note.length)).length;
   const withOut=DATA.inv.filter(m=>m.out&&m.out.length).length;
   let h=`<section class="card"><h2>Berkas materi</h2>
   <p class="muted">${tot} berkas dari folder Drive "3.3". ${withOut} punya outline slide otomatis, ${withNote} punya ringkasan isi. Kolom tautan membuka berkas aslinya di Drive.</p>
@@ -571,7 +572,7 @@ function vRef(){
       <td><b>${esc(m.topik)}</b>${m.sk.length?`<br><span class="muted">Skenario ${m.sk.join(', ')}</span>`:''}</td>
       <td class="mono">${esc(m.file)}</td>
       <td>${m.n?m.n+' '+m.unit:'<span class="warn">belum terbaca</span>'}<br>
-        <span class="muted">${qOf(m.k).length} soal · ${m.note&&m.note.length?'ada ringkasan':'tanpa ringkasan'}</span></td>
+        <span class="muted">${qOf(m.k).length} soal · ${(m.sum&&m.sum.length)?'ringkasan berpoin':(m.note&&m.note.length?'ringkasan singkat':'tanpa ringkasan')}</span></td>
       <td><a class="btn sm" href="${gdUrl(m.gd)}" target="_blank" rel="noopener">Drive</a>
         ${m.folder?` <a class="btn sm" href="${gdFolder(m.folder)}" target="_blank" rel="noopener">Folder</a>`:''}</td></tr>`).join('')}
     </tbody></table>`).join('');};
@@ -881,7 +882,7 @@ function featTable(){
    ['Clinical reasoning trainer','selesai — '+TRAIN.length+' topik, '+TRAIN.reduce((a,t)=>a+t.items.length,0)+' butir'],
    ['Reference manager','selesai — berkas, sumber slide, rujukan buku panduan'],
    ['Video pembelajaran skill lab','sebagian — pencarian kanal dan sematan manual; video terverifikasi masih 1'],
-   ['Ringkasan isi materi','sebagian — '+DATA.inv.filter(m=>m.note&&m.note.length).length+' dari '+DATA.inv.length+' materi'],
+   ['Ringkasan isi materi berpoin',(DATA.inv.every(m=>m.sum&&m.sum.length)?'selesai — ':'sebagian — ')+DATA.inv.filter(m=>m.sum&&m.sum.length).length+' dari '+DATA.inv.length+' materi'],
    ['Medical glossary','selesai — dari bank soal'],['Concept map interaktif','selesai — per skenario, dari pemetaan inventaris'],['OSCE timer mode','selesai'],['Sinkronisasi antar perangkat',SYNC.on?'selesai — aktif lewat akun Claude':'sebagian — aktif hanya bila dibuka di Claude dan masuk akun']];
   return `<table class="stack"><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>${F.map(([a,b])=>`<tr><td>${esc(a)}</td><td><span class="tag ${b.startsWith('selesai')?'ok':(b.startsWith('sebagian')?'mid':'no')}">${esc(b)}</span></td></tr>`).join('')}</tbody></table>`;
 }
