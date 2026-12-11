@@ -173,7 +173,7 @@ const TRAINCOUNT=10;
  await go('mat');
  const mt=await pg.evaluate(()=>({dr:[...document.querySelectorAll('#ml a[href*="drive.google.com"]')].length,
    bad:[...document.querySelectorAll('#ml a[href*="drive.google.com"]')].filter(a=>!/\/file\/d\/[\w-]{20,}\//.test(a.href)).length}));
- ok('Setiap materi punya tautan Drive',mt.dr===30,mt.dr+' tautan');
+ ok('Setiap materi punya tautan Drive',mt.dr===32,mt.dr+' tautan');
  ok('Semua tautan Drive berbentuk ID file yang sah',mt.bad===0);
  await pg.evaluate(()=>document.querySelector('[data-det="saraf-stroke"]').click());
  await new Promise(r=>setTimeout(r,250));
@@ -199,8 +199,20 @@ const TRAINCOUNT=10;
  // 13. coverage
  await go('cov');
  const cov=await pg.evaluate(()=>document.querySelector('#v').innerText);
- ok('Coverage menghitung 30×20=600',cov.includes('600 soal'));
- ok('Coverage menyatakan bank soal lengkap 30 materi',cov.includes('Bank soal lengkap')&&cov.includes('30 materi'));
+ ok('Coverage menghitung 32×20=640',cov.includes('640 soal'));
+ ok('Coverage menyatakan bank soal lengkap 32 materi',cov.includes('Bank soal lengkap')&&cov.includes('32 materi'));
+ // 13b. materi baru: skizofrenia dan epilepsi (dr. Rima)
+ const nb=await pg.evaluate(()=>{const g=k=>DATA.inv.find(m=>m.k===k);const s=g('jiwa-skizofrenia'),e=g('saraf-epilepsi-tx');
+   return {s:!!s,e:!!e,ssk:s&&s.sk.join(),esk:e&&e.sk.join(),sq:DATA.q.filter(q=>q.m==='jiwa-skizofrenia').length,eq:DATA.q.filter(q=>q.m==='saraf-epilepsi-tx').length,
+   ssum:s&&s.sum.reduce((a,x)=>a+x.p.length,0),esum:e&&e.sum.reduce((a,x)=>a+x.p.length,0),
+   ref:DATA.q.filter(q=>q.m==='jiwa-skizofrenia'||q.m==='saraf-epilepsi-tx').every(q=>q.ref.startsWith('Bagian ')),
+   keys:[0,1,2,3,4].map(i=>DATA.q.filter(q=>(q.m==='jiwa-skizofrenia'||q.m==='saraf-epilepsi-tx')&&q.ans===i).length)};});
+ ok('Materi skizofrenia terdaftar di Skenario 4',nb.s&&nb.ssk==='4');
+ ok('Materi epilepsi dr. Rima terdaftar di Skenario 5',nb.e&&nb.esk==='5');
+ ok('Masing-masing materi baru punya 20 soal',nb.sq===20&&nb.eq===20,nb.sq+'/'+nb.eq);
+ ok('Masing-masing materi baru punya ringkasan berpoin',nb.ssum>100&&nb.esum>40,nb.ssum+'/'+nb.esum+' poin');
+ ok('Rujukan soal materi baru memakai nama bagian, bukan nomor slide',nb.ref);
+ ok('Kunci jawaban materi baru tersebar rata A–E',nb.keys.every(n=>n===8),nb.keys.join(','));
 
  // 14. backup export/import
  await go('set');
@@ -315,7 +327,7 @@ const TRAINCOUNT=10;
      kemenkes:t.includes('GPHR Rabies 2023'),
      caveat:t.includes('bukan daftar pustaka resmi'),
      panduan:t.includes('ceklist hlm.')};});
- ok('Referensi memuat tautan Drive tiap berkas',rf.drive===30,rf.drive+' tautan');
+ ok('Referensi memuat tautan Drive tiap berkas',rf.drive===32,rf.drive+' tautan');
  ok('Referensi memuat tautan folder departemen',rf.folder>0,rf.folder+'');
  ok('Sumber yang dikutip di slide terdaftar',rf.jannis&&rf.kemenkes);
  ok('Batasan daftar pustaka dinyatakan apa adanya',rf.caveat);

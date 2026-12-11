@@ -12,7 +12,7 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 |---|---|
 | Dashboard | Countdown UAM, rekomendasi belajar harian, jadwal pekan ini, status bank soal |
 | Study Planner | Kalender 5 minggu modul, agenda harian dengan ceklist, tutor per sesi |
-| Materi & PPT Tracker | 30 file materi per departemen, 5 status belajar, tingkat pemahaman, catatan |
+| Materi & PPT Tracker | 32 file materi per departemen, 5 status belajar, tingkat pemahaman, catatan |
 | Question Bank | Practice mode: umpan balik langsung, pembahasan, alasan tiap opsi salah |
 | Exam Simulator | Exam mode bertimer, 7 mode pemilihan soal, acak soal dan opsi, navigasi nomor |
 | Flashcard | Spaced repetition 4 tingkat (0/1/3/7/16/35 hari) |
@@ -31,7 +31,7 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 
 ## Status bank soal
 
-**600 soal untuk 30 materi (20 per materi), semuanya bertanda tervalidasi.** Setiap soal menyimpan kunci, penjelasan jawaban benar, alasan tiap opsi lain salah, konsep yang diuji, tingkat kesulitan, dan rujukan nomor slide atau halaman sumber. Informasi di luar materi dosen ditandai sebagai pengayaan.
+**640 soal untuk 32 materi (20 per materi), semuanya bertanda tervalidasi.** Setiap soal menyimpan kunci, penjelasan jawaban benar, alasan tiap opsi lain salah, konsep yang diuji, tingkat kesulitan, dan rujukan nomor slide atau halaman sumber. Dua materi yang dibaca lewat konektor Drive tanpa nomor halaman (Skizofrenia dan Epilepsi dr. Rima) merujuk ke nama bagian, bukan nomor slide. Informasi di luar materi dosen ditandai sebagai pengayaan.
 
 Komposisi tiap paket 20 soal: 4 konsep, 6 mekanisme, 6 aplikasi klinis, 4 analisis. Kesulitan 4 mudah, 10 sedang, 6 sulit.
 
@@ -42,7 +42,7 @@ Bila dibuka lewat tautan artifact di Claude dan pengguna masuk akun, progres jug
 ## Belum tersedia
 
 - Tanggal UAM resmi (aplikasi menampilkan perkiraan 4–8 Januari 2027 dari jadwal modul; countdown berjalan setelah tanggal resmi diisi)
-- (Ringkasan isi materi sudah lengkap: 30 dari 30, berpoin per bagian)
+- (Ringkasan isi materi sudah lengkap: 32 dari 32, berpoin per bagian)
 - Video skill lab terverifikasi: 1 (sebagai gantinya ada 4 modul tertulis kampus lain sebagai bacaan pendamping untuk 9 dari 10 keterampilan)
 
 ## Menjalankan
