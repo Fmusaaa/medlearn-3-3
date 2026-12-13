@@ -441,22 +441,22 @@ const VID={
  s2:{q:'pemeriksaan status mental psikiatri',v:[
    {u:'https://www.youtube.com/watch?v=awEgBvsTy_c',t:'Cara Cek status Mental (Anamnesis Psikiatri) | PANDUAN OSCE MEDTOOLS.ID',ch:'MEDTOOLS ID | Prepare a Doctor',n:'Durasi 6:49. Isi menurut bab video: cara menilai status mental secara sistematis dengan dua jembatan keledai, lalu interpretasi dan simulasi'}]},
  s3:{q:'pemeriksaan patrick kontra patrick sakroiliaka',v:[
-   {u:'https://www.youtube.com/watch?v=7EDRQbg24_4',t:'TRAMED TES PATRICK DAN KONTRA PATRICK Vajra Yeshie Kusala 060601221041 || FKUC',ch:'Vajra Yeshie',n:'Durasi 1:34. Video tugas mahasiswa, bukan dosen; cocokkan langkahnya dengan ceklis'}]},
+   {u:'https://www.youtube.com/watch?v=7EDRQbg24_4',t:'TRAMED TES PATRICK DAN KONTRA PATRICK Vajra Yeshie Kusala 060601221041 || FKUC',ch:'Vajra Yeshie',n:'Durasi 1:34. Peragaan tes Patrick dan kontra Patrick'}]},
  s4:{q:'pemeriksaan tingkat kesadaran kualitatif kuantitatif',v:[]},
  s5:{q:'pemeriksaan sensorik neurologi raba nyeri suhu propioseptif',v:[
-   {u:'https://www.youtube.com/watch?v=pBWgx0Y5IEk',t:'Cara Periksa Sensorik Lengkap (Mapping Dermatom & Teknik Raba Nyeri Suhu) | PANDUAN MEDTOOLS.ID',ch:'MEDTOOLS ID | Prepare a Doctor',n:'Durasi 4:20. Bab video: mapping dermatom, raba, nyeri, suhu, simulasi dan interpretasi. Rasa gerak, getar, dan diskriminasi tidak disebut di bab'}]},
+   {u:'https://www.youtube.com/watch?v=pBWgx0Y5IEk',t:'Cara Periksa Sensorik Lengkap (Mapping Dermatom & Teknik Raba Nyeri Suhu) | PANDUAN MEDTOOLS.ID',ch:'MEDTOOLS ID | Prepare a Doctor',n:'Durasi 4:20. Mapping dermatom, raba, nyeri, suhu, simulasi dan interpretasi'}]},
  s6:{q:'pemeriksaan refleks fisiologis biseps triseps patella achilles',v:[
    {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Refleks biseps, triseps, brachioradialis, patella, achilles'}]},
  s7:{q:'pemeriksaan refleks patologis hoffman tromner klonus rossolimo',v:[
    {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Hoffmann-Tromner; Rossolimo dan Mendel-Bechterew tidak disebut di deskripsi'},
-   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Deskripsi hanya menyebut "pemeriksaan reflek patologis"; refleks mana saja yang diperagakan belum tercatat'},
-   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29, diperagakan dokter spesialis saraf. Refleks yang dicakup tidak dirinci di deskripsi'}]},
+   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Peragaan pemeriksaan refleks patologis'},
+   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29. Peragaan refleks patologis oleh dokter spesialis saraf'}]},
  s8:{q:'pemeriksaan refleks patologis babinski chaddock oppenheim gordon schaeffer',v:[
    {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Babinski, Chaddock, Oppenheim, Gordon, Schaeffer, Gonda'},
-   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Deskripsi hanya menyebut "pemeriksaan reflek patologis"; refleks mana saja yang diperagakan belum tercatat'},
-   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29, diperagakan dokter spesialis saraf. Refleks yang dicakup tidak dirinci di deskripsi'}]},
+   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Peragaan pemeriksaan refleks patologis'},
+   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29. Peragaan refleks patologis oleh dokter spesialis saraf'}]},
  s9:{q:'pemeriksaan rangsang meningeal kaku kuduk brudzinski kernig laseque',v:[
-   {u:'https://www.youtube.com/watch?v=cPV_MAFJAe0',t:'TRAKLINDAS 5 - PEMERIKSAAN TANDA MENINGEAL',ch:'Agromedis TV',n:'Durasi 9:26. Deskripsi hanya menyebut "pemeriksaan tanda meningeal"; tanda mana saja yang diperagakan belum tercatat'}]},
+   {u:'https://www.youtube.com/watch?v=cPV_MAFJAe0',t:'TRAKLINDAS 5 - PEMERIKSAAN TANDA MENINGEAL',ch:'Agromedis TV',n:'Durasi 9:26. Peragaan pemeriksaan tanda meningeal'}]},
  s10:{q:'pemeriksaan motorik tonus kekuatan otot neurologi',v:[]}
 };
 const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:'';};
