@@ -274,16 +274,18 @@ const TRAINCOUNT=10;
      ubaya:t.includes('BEM FK UBAYA'),
      vid:a.filter(u=>/watch\?v=[\w-]{11}/.test(u)).length,
      pin:document.querySelectorAll('[data-sv]').length,
-     honest:t.includes('belum menemukan video keterampilan klinis'),
+     honest:t.includes('belum ditemukan, jadi tombolnya tetap melakukan'),
+     ch:['Agromedis TV','MEDTOOLS ID','prodi Neurologi FKIK UNRAM','Vajra Yeshie'].every(c=>t.includes(c)),
      empty:(t.match(/Belum ada video terverifikasi/g)||[]).length};});
  ok('Tiap keterampilan punya blok video',vd.blocks===10,vd.blocks+' blok');
  ok('Tiap blok punya pencarian kanal Agromedis TV',vd.agro===10,vd.agro+'');
  ok('Tiap blok punya pencarian YouTube umum',vd.cari===10,vd.cari+'');
  ok('Tiap blok punya kolom sematan video',vd.pin===10,vd.pin+'');
  ok('Video terverifikasi mencantumkan kanalnya',vd.ubaya);
- ok('Semua tautan video berbentuk URL YouTube sah',vd.vid===3,vd.vid+' tautan');
+ ok('Semua tautan video berbentuk URL YouTube sah',vd.vid===11,vd.vid+' tautan');
+ ok('Video baru mencantumkan kanalnya',vd.ch);
  ok('Keterbatasan kanal Agromedis TV dinyatakan apa adanya',vd.honest);
- ok('Keterampilan tanpa video dinyatakan apa adanya',vd.empty===7,vd.empty+' blok kosong');
+ ok('Keterampilan tanpa video dinyatakan apa adanya',vd.empty===3,vd.empty+' blok kosong');
  const pinned=await pg.evaluate(()=>{const i=document.querySelector('[data-sv="s9"]');
    i.value='https://www.youtube.com/watch?v=XGoIrz1Sj8w';i.dispatchEvent(new Event('change'));
    const d=document.querySelector('details.vid[open]');

@@ -438,17 +438,25 @@ const ytCari=q=>'https://www.youtube.com/results?search_query='+encodeURICompone
 // v hanya berisi video yang sudah diverifikasi judul dan kanalnya. Jangan tambah link tanpa verifikasi.
 const VID={
  s1:{q:'anamnesis psikiatri wawancara psikiatri',v:[]},
- s2:{q:'pemeriksaan status mental psikiatri',v:[]},
- s3:{q:'pemeriksaan patrick kontra patrick sakroiliaka',v:[]},
+ s2:{q:'pemeriksaan status mental psikiatri',v:[
+   {u:'https://www.youtube.com/watch?v=awEgBvsTy_c',t:'Cara Cek status Mental (Anamnesis Psikiatri) | PANDUAN OSCE MEDTOOLS.ID',ch:'MEDTOOLS ID | Prepare a Doctor',n:'Durasi 6:49. Isi menurut bab video: cara menilai status mental secara sistematis dengan dua jembatan keledai, lalu interpretasi dan simulasi'}]},
+ s3:{q:'pemeriksaan patrick kontra patrick sakroiliaka',v:[
+   {u:'https://www.youtube.com/watch?v=7EDRQbg24_4',t:'TRAMED TES PATRICK DAN KONTRA PATRICK Vajra Yeshie Kusala 060601221041 || FKUC',ch:'Vajra Yeshie',n:'Durasi 1:34. Video tugas mahasiswa, bukan dosen; cocokkan langkahnya dengan ceklis'}]},
  s4:{q:'pemeriksaan tingkat kesadaran kualitatif kuantitatif',v:[]},
- s5:{q:'pemeriksaan sensorik neurologi raba nyeri suhu propioseptif',v:[]},
+ s5:{q:'pemeriksaan sensorik neurologi raba nyeri suhu propioseptif',v:[
+   {u:'https://www.youtube.com/watch?v=pBWgx0Y5IEk',t:'Cara Periksa Sensorik Lengkap (Mapping Dermatom & Teknik Raba Nyeri Suhu) | PANDUAN MEDTOOLS.ID',ch:'MEDTOOLS ID | Prepare a Doctor',n:'Durasi 4:20. Bab video: mapping dermatom, raba, nyeri, suhu, simulasi dan interpretasi. Rasa gerak, getar, dan diskriminasi tidak disebut di bab'}]},
  s6:{q:'pemeriksaan refleks fisiologis biseps triseps patella achilles',v:[
    {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Refleks biseps, triseps, brachioradialis, patella, achilles'}]},
  s7:{q:'pemeriksaan refleks patologis hoffman tromner klonus rossolimo',v:[
-   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Hoffmann-Tromner; Rossolimo dan Mendel-Bechterew tidak disebut di deskripsi'}]},
+   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Hoffmann-Tromner; Rossolimo dan Mendel-Bechterew tidak disebut di deskripsi'},
+   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Deskripsi hanya menyebut "pemeriksaan reflek patologis"; refleks mana saja yang diperagakan belum tercatat'},
+   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29, diperagakan dokter spesialis saraf. Refleks yang dicakup tidak dirinci di deskripsi'}]},
  s8:{q:'pemeriksaan refleks patologis babinski chaddock oppenheim gordon schaeffer',v:[
-   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Babinski, Chaddock, Oppenheim, Gordon, Schaeffer, Gonda'}]},
- s9:{q:'pemeriksaan rangsang meningeal kaku kuduk brudzinski kernig laseque',v:[]},
+   {u:'https://www.youtube.com/watch?v=XGoIrz1Sj8w',t:'Pendpro Class: Keterampilan Klinis Pemeriksaan Refleks Fisiologis, Patologis, dan Primitif',ch:'BEM FK UBAYA',n:'Mencakup Babinski, Chaddock, Oppenheim, Gordon, Schaeffer, Gonda'},
+   {u:'https://www.youtube.com/watch?v=Pbt1b5noY3Y',t:'TRAKLINDAS 5 - PEMERIKSAAN REFLEK PATOLOGIS',ch:'Agromedis TV',n:'Durasi 16:08. Deskripsi hanya menyebut "pemeriksaan reflek patologis"; refleks mana saja yang diperagakan belum tercatat'},
+   {u:'https://www.youtube.com/watch?v=PcMjdzx2TIY',t:'Pemeriksaan Reflek Patologis bersama DR. dr. Herpan Syafii Harahap, Sp.N., Subsp.NGD(K)., M.Biomed',ch:'prodi Neurologi FKIK UNRAM',n:'Durasi 2:29, diperagakan dokter spesialis saraf. Refleks yang dicakup tidak dirinci di deskripsi'}]},
+ s9:{q:'pemeriksaan rangsang meningeal kaku kuduk brudzinski kernig laseque',v:[
+   {u:'https://www.youtube.com/watch?v=cPV_MAFJAe0',t:'TRAKLINDAS 5 - PEMERIKSAAN TANDA MENINGEAL',ch:'Agromedis TV',n:'Durasi 9:26. Deskripsi hanya menyebut "pemeriksaan tanda meningeal"; tanda mana saja yang diperagakan belum tercatat'}]},
  s10:{q:'pemeriksaan motorik tonus kekuatan otot neurologi',v:[]}
 };
 const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:'';};
@@ -728,7 +736,7 @@ function vSkill(){
   ${SKILLAB.map(x=>`<tr${x[0]===today()?' class="now"':''}><td>${esc(fmt(x[0]))}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td><td>${esc(x[3])}</td></tr>`).join('')}
   </tbody></table>
   <label class="fl"><span>Catatan tambahan</span><textarea class="in ta" id="sjad" placeholder="Ruangan, perubahan jadwal, dsb.">${esc(S.notes.__skilljadwal||'')}</textarea></label>
-  <p class="muted">Tiap keterampilan punya blok <b>Video pembelajaran</b>. Per 4 Desember 2026, penelusuran belum menemukan video keterampilan klinis neurologi atau psikiatri di kanal <b>Agromedis TV FK UNEJ</b> — isi kanal itu didominasi podcast Bincang Agromedis, webinar, dan dokumentasi kegiatan. Karena itu tombolnya melakukan <i>pencarian</i> di kanal tersebut, bukan menautkan video yang belum tentu ada. Kalau kamu menemukan videonya, tempel URL-nya di kolom sematan supaya tersimpan.</p>
+  <p class="muted">Tiap keterampilan punya blok <b>Video pembelajaran</b>. Per 14 Desember 2026 sudah ada dua video keterampilan klinis dari kanal <b>Agromedis TV FK UNEJ</b> yang terverifikasi: <i>Traklindas 5</i> refleks patologis dan tanda meningeal. Untuk keterampilan lain, video di kanal itu belum ditemukan, jadi tombolnya tetap melakukan <i>pencarian</i> di kanal tersebut, bukan menautkan video yang belum tentu ada. Total sekarang 7 dari 10 keterampilan punya minimal satu video terverifikasi; anamnesa psikiatri, kesadaran, dan motorik belum. Kalau kamu menemukan videonya, tempel URL-nya di kolom sematan supaya tersimpan.</p>
   <p class="muted">Seluruh keterampilan modul ini berada pada level kompetensi 4A. Ceklist di bawah disalin dari lembar penilaian resmi buku panduan, dengan skor 0 = tidak dilakukan, 1 = dilakukan tapi kurang lengkap, 2 = dilakukan lengkap.</p></section>`;
   ord.forEach(s=>{const d=S.skill[s.k]||{}, jd=slOf(s.k), sc=skScore(s.k);
    h+=`<section class="card"><h2>${esc(s.n)}</h2>
