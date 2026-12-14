@@ -134,6 +134,27 @@ const TRAINCOUNT=10;
  const pb=await pg.evaluate(()=>({c:document.querySelector('[data-j7]').checked,v:document.querySelector('[data-pb]').value,n:document.querySelectorAll('[data-j7]').length}));
  ok('Ceklist seven jumps tersimpan',pb.c===true);
  ok('Catatan PBL tersimpan',pb.v==='uji catatan');
+ // 11b. Pembahasan Step 4–6
+ const ts=await pg.evaluate(()=>{const b=[...document.querySelectorAll('details.ts')];
+   const lo1=TSTEP['1'].lo.map(l=>l.t), lo2=TSTEP['2'].lo.map(l=>l.t);
+   return {n:b.length,
+     peta:b.every(x=>x.querySelectorAll('.tsnode').length>=4),
+     lo:b.map(x=>x.querySelectorAll('.tslo li').length),
+     s6:b.every(x=>x.querySelectorAll('.tskait').length===x.querySelectorAll('.tslo li').length),
+     kel:b.slice(0,2).every(x=>x.querySelector('.tsbadge.kel'))&&b.slice(2).every(x=>x.querySelector('.tsbadge.usl')),
+     lo1:lo1.length===8&&lo1[6]==='Hubungan nyeri kepala dengan peningkatan TIK',
+     lo2:lo2.length===7&&lo2[6]==='Penegakan diagnosis dan diagnosis banding depresi',
+     dx:b.every(x=>x.querySelector('.tsdx')),
+     src:b.slice(1).every(x=>x.querySelector('.tssrc a[href*="drive.google.com"]')),
+     notes:document.querySelector('[data-pb]').value};});
+ ok('Kelima skenario punya pembahasan Step 4–6',ts.n===5,ts.n+'');
+ ok('Tiap skenario punya peta konsep minimal 4 simpul',ts.peta);
+ ok('Tiap LO punya pembahasan Step 6 dengan kaitan pasien',ts.s6,ts.lo.join(','));
+ ok('LO Skenario 1 dan 2 persis LO kelompok',ts.lo1&&ts.lo2);
+ ok('LO Skenario 3–5 ditandai usulan, 1–2 ditandai kelompok',ts.kel);
+ ok('Tiap skenario mencantumkan diagnosis kerja',ts.dx);
+ ok('Skenario 2–5 menautkan PPT sumber di Drive',ts.src);
+ ok('Catatan pribadi tetap utuh setelah blok ditambahkan',ts.notes==='uji catatan');
  ok('Tujuh step per skenario × 5 skenario',pb.n===35,pb.n);
 
  // 12. skill lab + OSCE

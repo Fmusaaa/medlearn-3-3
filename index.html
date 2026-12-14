@@ -112,6 +112,23 @@ svg.cmap .mn:hover rect{fill:var(--al)}
  --c6:#2d6b6b;--c7:#8a6b1f;--c8:#9c3a6b;--c9:#4a5d8f;--c10:#a0442e}
 ul.rec2{list-style:none;padding:0;margin:6px 0 2px}
 ul.rec2 li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px;line-height:1.45}
+details.ts{margin:12px 0;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--card,#fff)}
+details.ts>summary{font-weight:700;cursor:pointer}
+details.ts details{margin:8px 0;border-left:3px solid var(--ac,#0E5E6F);padding:4px 0 4px 10px}
+details.ts details>summary{font-weight:600;cursor:pointer}
+.tsdx{background:#eef6f7;border:1px solid #c9e1e5;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}
+.tsflow{display:flex;flex-direction:column;gap:0;margin:6px 0}
+.tsnode{border:1px solid var(--ln);border-radius:8px;padding:6px 10px;background:#fafcfc}
+.tsnode b{display:block;font-size:13px;color:var(--ac,#0E5E6F);margin-bottom:2px}
+.tsnode ul{margin:0;padding-left:18px;font-size:13.5px}
+.tsarr{text-align:center;color:var(--mut);font-size:16px;line-height:1.2;margin:1px 0}
+.tslo{margin:4px 0 0;padding-left:20px}
+.tsbadge{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.tsbadge.kel{background:#e3f2e6;color:#1e6b34}.tsbadge.usl{background:#fff2d9;color:#8a5a00}
+.tsinti{background:#f3f7f8;border-radius:6px;padding:6px 8px;font-size:13.5px;margin:6px 0}
+.tskait{background:#eef6f7;border:1px dashed #9cc9d1;border-radius:6px;padding:6px 8px;font-size:13.5px;margin:6px 0}
+.tssrc{font-size:12px;color:var(--mut)}
+.tsjeb li{margin:3px 0}
 details.vid{margin:10px 0}
 details.vid .row{margin-top:8px}
 .rec .nm{display:inline-block;min-width:30px;color:var(--mut);font-size:12px}
@@ -163,6 +180,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 </script>
 <script src="train.js"></script>
 <script src="kasus.js"></script>
+<script src="tutor.js"></script>
 <script src="pretest.js"></script>
 <script src="app.js"></script>
 </body>

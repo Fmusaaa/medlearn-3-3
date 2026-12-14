@@ -408,6 +408,34 @@ function vWrong(){
   document.querySelectorAll('[data-w2]').forEach(s=>s.onchange=()=>{const w=S.wrong.find(x=>x.id===s.dataset.w2);w.why=s.value;save();toast('Disimpan.');});
 }
 
+/* ---------- pembahasan Step 4–6 tutorial ---------- */
+function tsSrc(arr){return (arr||[]).map(x=>{const m=DATA.inv.find(i=>i.k===x);
+  if(!m) return esc(x);
+  return m.gd?`<a href="https://drive.google.com/file/d/${esc(m.gd)}/view" target="_blank" rel="noopener">PPT ${esc(m.topik)}</a>`:'PPT '+esc(m.topik);}).join(' · ');}
+function tstepBlock(n){
+ const d=(typeof TSTEP!=='undefined')&&TSTEP[n]; if(!d) return '';
+ const usl=d.loSrc==='usulan';
+ const badge=usl?'<span class="tsbadge usl">LO usulan</span>':'<span class="tsbadge kel">LO kelompok</span>';
+ const peta=d.peta.map((b,i)=>`${i?'<div class="tsarr">↓</div>':''}<div class="tsnode"><b>${esc(b.h)}</b><ul>${b.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+ const s6=d.lo.map((l,i)=>`<details><summary>LO ${i+1}. ${esc(l.t)}</summary>
+   <div class="tsinti"><b>Inti:</b> ${esc(l.inti)}</div>
+   <ul>${l.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="tskait"><b>Kaitan dengan pasien:</b> ${esc(l.k)}</div>
+   <p class="tssrc">Sumber: ${tsSrc(l.src)}</p></details>`).join('');
+ const refs=(d.keys||[]).length?`<p class="tssrc"><b>PPT yang dipakai:</b> ${tsSrc(d.keys)}</p>`:'<p class="tssrc">Belum ada PPT kuliah untuk skenario ini di MEDLEARN.</p>';
+ const ext=(d.ext||[]).length?`<p class="tssrc"><b>Sumber lain:</b> ${d.ext.map(esc).join(' · ')}</p>`:'';
+ return `<details class="ts" data-ts="${n}"><summary>Pembahasan Step 4–6</summary>
+  <div class="tsdx"><b>Diagnosis kerja:</b> ${esc(d.dx)}</div>
+  <details open><summary>Step 4 — Peta konsep</summary><div class="tsflow">${peta}</div></details>
+  <details><summary>Step 5 — Learning objective ${badge}</summary>
+   ${usl?'<p class="muted">Kelompok belum menulis LO skenario ini. LO di bawah disusun mengikuti pola LO kelompok di Skenario 1 dan 2; sesuaikan dengan hasil diskusi.</p>':'<p class="muted">LO persis seperti di dokumen kelompok.</p>'}
+   <ol class="tslo">${d.lo.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ol></details>
+  <details><summary>Step 6 — Belajar mandiri (${d.lo.length} LO)</summary>${s6}</details>
+  <details><summary>Jebakan klinis</summary><ul class="tsjeb">${d.jeb.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+  ${refs}${ext}
+ </details>`;
+}
+
 /* ---------- PBL ---------- */
 function vPbl(){
   let h='';
@@ -415,6 +443,7 @@ function vPbl(){
    h+=`<section class="card"><h2>Skenario ${t.n}: ${esc(t.j)}</h2>
    <table class="stack"><tbody><tr><td>Sesi 1</td><td>${esc(t.s1)} · ${esc(t.t1)}</td></tr><tr><td>Sesi 2</td><td>${esc(t.s2)} · ${esc(t.t2)}</td></tr></tbody></table>
    <details><summary>Teks skenario</summary><p class="stem">${esc(SK_TEKS[t.n])}</p></details>
+   ${tstepBlock(t.n)}
    <h3>Ceklist seven jumps</h3><div class="jl">${JUMPS.map((j,i)=>`<label class="ck"><input type="checkbox" data-j7="${t.n}|${i}"${p['j'+i]?' checked':''}> Step ${i+1}. ${esc(j)}</label>`).join('')}</div>
    <h3>Catatan</h3>
    ${[['kata','Kata sulit dan klarifikasi istilah'],['rm','Rumusan masalah'],['bs','Brainstorming'],['peta','Peta konsep'],['lo','Learning objective'],['ref','Referensi'],['mandiri','Hasil belajar mandiri'],['disk','Hasil diskusi dan koreksi tutor'],['ev','Evaluasi akhir']].map(([k,l])=>
