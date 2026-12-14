@@ -62,7 +62,7 @@ function fmt(ds){const d=new Date(ds+'T00:00:00');return HARI[d.getDay()]+', '+d
 function scoreOf(k){const a=S.att.filter(x=>x.mats.includes(k));if(!a.length)return null;
   let b=0,t=0;a.forEach(x=>x.items.forEach(i=>{if(i.m===k){t++;if(i.ok)b++;}}));return t?Math.round(b/t*100):null;}
 function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok)b++;}));return{b,t,p:t?Math.round(b/t*100):0};}
-function daysLeft(){if(!S.uam)return null;const d=Math.ceil((new Date(S.uam+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
+function daysLeft(){const u=S.uam||UAM_START;const d=Math.ceil((new Date(u+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
 const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
@@ -100,7 +100,7 @@ function vDash(){
   const h=`
   <div class="grid4">
     ${card('Hari ini',fmt(today()),'')}
-    ${card('UAM', dl===null?'—':(dl>=0?dl+' hari lagi':'sudah lewat'), S.uam?fmt(S.uam):'Belum resmi; perkiraan '+UAM_EST)}
+    ${card('UAM', dl===null?'—':(dl>=0?dl+' hari lagi':'sudah lewat'), S.uam?fmt(S.uam):'Minggu UAM '+UAM_EST+' · dihitung ke hari pertama')}
     ${card('Materi dipelajari',dipelajari+' / '+DATA.inv.length,'status ≥ Sudah dipelajari')}
     ${card('Akurasi latihan',a.t?a.p+'%':'—',a.t?a.b+' benar dari '+a.t+' soal':'belum ada percobaan')}
   </div>
@@ -901,7 +901,7 @@ function vCov(){
 function vSet(){
   $('#v').innerHTML=`<section class="card"><h2>Tanggal ujian</h2>
   <label class="fl"><span>Tanggal UAM (kosongkan bila belum diumumkan)</span><input type="date" id="uam" class="in" value="${esc(S.uam||'')}"></label>
-  <p class="muted">Buku panduan menyebut modul berjalan 6 minggu: 5 minggu efektif dan 1 minggu ujian, tetapi tidak mencantumkan tanggal UAM. Jadwal tutorial Kelas B dimulai Senin 30 November 2026, jadi perkiraan kasar minggu ujian jatuh sekitar ${esc(UAM_EST)}. Ini hitungan sendiri, bukan pengumuman resmi; libur akhir tahun bisa menggeser jadwal. Countdown hanya berjalan setelah kamu mengisi tanggal resmi.</p></section>
+  <p class="muted">Buku panduan menyebut modul berjalan 6 minggu: 5 minggu efektif dan 1 minggu ujian, tetapi tidak mencantumkan tanggal UAM. Minggu UAM sudah diketahui: <b>${esc(UAM_EST)}</b>. Selama tanggal pasti belum diisi, countdown dihitung ke hari pertama (4 Januari) supaya persiapan tidak telat. Bila jadwal per hari sudah keluar, isi tanggalnya di sini.</p></section>
   <section class="card"><h2>Sinkronisasi antar perangkat</h2>
   <p>Status: <b id="syncst">${esc(SYNC.msg)}</b></p>
   <p class="muted">Bila MEDLEARN dibuka di Claude (tautan artifact) dan kamu masuk akun, progres disimpan juga di ruang data pribadi akunmu pada artifact ini, sehingga muncul di HP dan laptop. Ruang ini tidak bisa dibaca orang lain, termasuk pemilik artifact. Bila dua perangkat mengubah data hampir bersamaan, versi yang terakhir disimpan yang dipakai. Versi GitHub Pages tidak ikut sinkron, jadi tetap ekspor backup berkala.</p></section>
@@ -947,6 +947,7 @@ function featTable(){
 
 /* ---------- sinkronisasi lewat ruang data pribadi akun Claude ---------- */
 const UAM_EST='4–8 Januari 2027';
+const UAM_START='2027-01-04';
 let SYNC={on:false,msg:'Memeriksa…',ref:null,busy:false,dirty:false},syncT=null;
 const SAFE_RERENDER=['dash','plan','mat','perf','cov','set','wrong','skill','pbl','glos','ref','map'];
 function syncUi(){const el=document.getElementById('syncst');if(el)el.textContent=SYNC.msg;}

@@ -24,6 +24,10 @@ const TRAINCOUNT=10;
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
  ok('Tidak ada error JS saat navigasi',errs.length===0,errs.slice(0,2).join(' | '));
 
+ // 1b. tanpa tanggal pasti, countdown ke minggu UAM 4–8 Januari 2027
+ const u0=await pg.evaluate(()=>{const exp=Math.ceil((new Date('2027-01-04T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+   const t=document.querySelector('#v').innerText;return {ok:S.uam===''&&daysLeft()===exp&&t.includes('4–8 Januari 2027'),exp};});
+ ok('Countdown default ke hari pertama minggu UAM (4 Jan 2027)',u0.ok,u0.exp+' hari');
  // 2. set tanggal UAM + persistence
  await go('set');
  await pg.evaluate(()=>{const i=document.querySelector('#uam');i.value='2027-01-05';i.dispatchEvent(new Event('change'));});
