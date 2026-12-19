@@ -58,10 +58,12 @@ const st=k=>S.mat[k]||{s:0,paham:0,catatan:0,last:''};
 const qOf=k=>DATA.q.filter(q=>q.m===k);
 const UQ=()=>(typeof UAMQ!=='undefined'?UAMQ:[]);
 const qById=id=>DATA.q.find(x=>x.id===id)||UQ().find(x=>x.id===id);
-const ASAL={asli:'Stem dan semua opsi dari recall',sebagian:'Stem dari recall, sebagian opsi dilengkapi',disusun:'Disusun ulang dari catatan recall'};
+const ASAL={asli:'Stem dan semua opsi dari recall',sebagian:'Stem dari recall, sebagian opsi dilengkapi',disusun:'Disusun ulang dari catatan recall',perkiraan:'Soal perkiraan: topik dari butir recall yang terpotong, kalimat dan opsi ditulis ulang'};
+const UT=()=>(typeof UAM_TOPIK!=='undefined'?UAM_TOPIK:{labels:[],map:{}});
+const topikUam=q=>(UT().map[q.id]||[]).map(i=>UT().labels[i]);
 function srcLine(q){const m=matOf(q.m);
-  if(!q.uam)return 'Sumber: '+esc(m.file)+', '+esc(q.ref)+(q.enrich?' · <i>Pengayaan: '+esc(q.enrich)+'</i>':'');
-  return 'Recall UAM 3.3 (UAM 3.3.pdf) · '+esc(ASAL[q.asal]||q.asal)+' · dilaporkan '+q.lapor+' mahasiswa<br>Dasar kunci: '+esc(q.ref)+' · Materi terkait: '+esc(m.topik)+(q.recall?'<br>Jawaban di recall: '+esc(q.recall):'')+(q.catatan?'<br><i>'+esc(q.catatan)+'</i>':'')+(q.koreksi?'<br><b class="kor">Koreksi:</b> '+esc(q.koreksi):'');}
+  if(!q.uam){const tp=topikUam(q);return 'Sumber: '+esc(m.file)+', '+esc(q.ref)+(q.enrich?' · <i>Pengayaan: '+esc(q.enrich)+'</i>':'')+(tp.length?'<br>Topik yang keluar di UAM angkatan lalu: '+esc(tp.join('; ')):'');}
+  return (q.asal==='perkiraan'?'Perkiraan dari recall UAM 3.3 (UAM 3.3.pdf) · ':'Recall UAM 3.3 (UAM 3.3.pdf) · ')+esc(ASAL[q.asal]||q.asal)+' · dilaporkan '+q.lapor+' mahasiswa<br>Dasar kunci: '+esc(q.ref)+' · Materi terkait: '+esc(m.topik)+(q.recall?'<br>Jawaban di recall: '+esc(q.recall):'')+(q.catatan?'<br><i>'+esc(q.catatan)+'</i>':'')+(q.koreksi?'<br><b class="kor">Koreksi:</b> '+esc(q.koreksi):'');}
 const today=()=>new Date().toISOString().slice(0,10);
 function dstr(d){return d.toISOString().slice(0,10);}
 function fmt(ds){const d=new Date(ds+'T00:00:00');return HARI[d.getDay()]+', '+d.getDate()+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][d.getMonth()]+' '+d.getFullYear();}
@@ -257,7 +259,7 @@ function renderQ(){
   const m=matOf(q.m);
   let h=`<section class="card quiz">
    <div class="qhead"><span>${esc(s.label||m.topik)} · soal ${s.i+1}/${s.qs.length}</span>
-   <span>${s.mode==='exam'?`<b id="clk"></b> · `:''}${q.uam?'<span class="tag">recall UAM</span> ':''}<span class="tag">${q.diff}</span> <span class="tag">${q.cat}</span></span></div>
+   <span>${s.mode==='exam'?`<b id="clk"></b> · `:''}${q.uam?'<span class="tag">'+(q.asal==='perkiraan'?'perkiraan UAM':'recall UAM')+'</span> ':topikUam(q).length?'<span class="tag">topik UAM</span> ':''}<span class="tag">${q.diff}</span> <span class="tag">${q.cat}</span></span></div>
    <p class="stem">${esc(q.stem)}</p>
    <div class="opts">${o.map((x,i)=>{
      let cls='';
@@ -330,39 +332,52 @@ function result(att,s){
 /* ---------- recall UAM ---------- */
 const UAM_FILE='1UfE7AGtH_leiGM1ZnBYkCxQM92ai2Ob7';
 function vUam(){
-  const Q=UQ();
-  if(!Q.length){$('#v').innerHTML='<section class="card"><h2>Recall UAM</h2><p class="warn">uam.js tidak termuat.</p></section>';return;}
-  const n=k=>Q.filter(q=>q.asal===k).length, kor=Q.filter(q=>q.koreksi).length;
+  const ALL=UQ();
+  if(!ALL.length){$('#v').innerHTML='<section class="card"><h2>Recall UAM</h2><p class="warn">uam.js tidak termuat.</p></section>';return;}
+  const Q=ALL.filter(q=>q.asal!=='perkiraan'), P=ALL.filter(q=>q.asal==='perkiraan');
+  const TB=UT(), bankIds=Object.keys(TB.map).filter(id=>DATA.q.some(x=>x.id===id));
+  const n=k=>Q.filter(q=>q.asal===k).length, kor=ALL.filter(q=>q.koreksi).length;
   const deps=[...new Set(Q.map(q=>matOf(q.m).dep))];
   const att=S.att.filter(a=>a.uam);
   const last=att.length?att[att.length-1]:null;
   const lp=last?Math.round(last.items.filter(i=>i.ok).length/last.items.length*100):null;
-  const ok=new Set(),done=new Set();S.att.forEach(a=>a.items.forEach(i=>{if(!i.id.startsWith('uam-'))return;done.add(i.id);if(i.ok)ok.add(i.id);else ok.delete(i.id);}));
+  const ok=new Set(),done=new Set();S.att.forEach(a=>a.items.forEach(i=>{done.add(i.id);if(i.ok)ok.add(i.id);else ok.delete(i.id);}));
+  const tcount=TB.labels.map((l,i)=>bankIds.filter(id=>TB.map[id].includes(i)).length);
+  const row=(q,i)=>`<tr data-uq="${q.id}"><td>${i+1}</td><td>${esc(q.concept)}${q.koreksi?' <span class="tag">koreksi</span>':''}</td><td>${esc(matOf(q.m).topik)}</td><td>${q.asal}</td><td>${q.lapor}</td><td>${ok.has(q.id)?'benar':done.has(q.id)?'salah':'—'}</td></tr>`;
   $('#v').innerHTML=`<section class="card"><h2>Recall UAM 3.3</h2>
-  <p>${Q.length} soal dari catatan recall UAM Modul 3.3 angkatan sebelumnya (file <a href="${gdUrl(UAM_FILE)}" target="_blank" rel="noopener">UAM 3.3.pdf</a> di Drive). Ini bukan soal resmi: kalimat dan opsi bergantung pada ingatan mahasiswa.</p>
-  <div class="grid4">${card('Opsi asli',n('asli'),'stem dan semua opsi tercatat')}${card('Opsi sebagian',n('sebagian'),'opsi yang hilang dilengkapi')}${card('Disusun ulang',n('disusun'),'recall hanya mencatat topik dan jawaban')}${card('Nilai terakhir',lp===null?'—':lp+'%',last?att.length+'× dikerjakan':'belum dikerjakan')}</div>
-  <p class="muted">Kunci dicocokkan dengan slide kuliah di MEDLEARN. Bila jawaban di recall berbeda dari slide (${kor} soal), soal diberi label <b>Koreksi</b> dan pembahasannya menjelaskan alasannya. Soal yang di recall hanya berupa topik ditulis ulang, jadi kalimatnya tidak sama dengan soal ujian.</p>
+  <p>Soal dari catatan recall UAM Modul 3.3 angkatan sebelumnya (file <a href="${gdUrl(UAM_FILE)}" target="_blank" rel="noopener">UAM 3.3.pdf</a> di Drive). Ini bukan soal resmi: kalimat dan opsi bergantung pada ingatan mahasiswa. Ada tiga kelompok yang sengaja dipisah:</p>
+  <div class="grid4">${card('Recall pasti',Q.length,n('asli')+' opsi asli · '+n('sebagian')+' sebagian · '+n('disusun')+' disusun ulang')}${card('Soal perkiraan',P.length,'dari butir recall yang terpotong')}${card('Bank slide bertopik UAM',bankIds.length,'soal slide dengan topik yang sama')}${card('Nilai terakhir',lp===null?'—':lp+'%',last?att.length+'× dikerjakan':'belum dikerjakan')}</div>
+  <p class="muted"><b>Recall pasti</b>: soal yang memang tercatat di recall, kuncinya dicocokkan dengan slide. <b>Soal perkiraan</b>: butir recall yang kalimatnya terpotong atau opsinya hilang; topiknya dari recall, tetapi kalimat dan opsinya ditulis ulang, jadi bisa berbeda dari soal ujian. <b>Bank slide bertopik UAM</b>: soal latihan dari slide kuliah yang topiknya muncul di recall (dicocokkan lewat kata kunci, jadi sebagian kecil bisa agak melenceng). ${kor} soal diberi label <b>Koreksi</b> karena jawaban di recall berbeda dari slide.</p>
   <div class="form">
-   <label>Pilih soal<select id="uf" class="in"><option value="all">Semua (${Q.length})</option><option value="freq">Sering keluar: dilaporkan ≥2 mahasiswa (${Q.filter(q=>q.lapor>=2).length})</option><option value="asli">Hanya opsi asli/sebagian (${n('asli')+n('sebagian')})</option><option value="new">Belum pernah dikerjakan (${Q.filter(q=>!done.has(q.id)).length})</option><option value="salah">Belum pernah benar (${Q.filter(q=>!ok.has(q.id)).length})</option>${deps.map(d=>`<option value="d:${esc(d)}">${esc(d)} (${Q.filter(q=>matOf(q.m).dep===d).length})</option>`).join('')}</select></label>
+   <label>Pilih soal<select id="uf" class="in">
+    <optgroup label="Recall pasti"><option value="all">Semua recall pasti (${Q.length})</option><option value="freq">Sering keluar: dilaporkan ≥2 mahasiswa (${Q.filter(q=>q.lapor>=2).length})</option><option value="asli">Hanya opsi asli/sebagian (${n('asli')+n('sebagian')})</option><option value="new">Belum pernah dikerjakan (${Q.filter(q=>!done.has(q.id)).length})</option><option value="salah">Belum pernah benar (${Q.filter(q=>!ok.has(q.id)).length})</option>${deps.map(d=>`<option value="d:${esc(d)}">${esc(d)} (${Q.filter(q=>matOf(q.m).dep===d).length})</option>`).join('')}</optgroup>
+    <optgroup label="Soal perkiraan"><option value="perk">Soal perkiraan saja (${P.length})</option><option value="gab">Recall pasti + perkiraan (${ALL.length})</option></optgroup>
+    <optgroup label="Bank slide bertopik UAM"><option value="bank">Semua topik UAM (${bankIds.length})</option>${TB.labels.map((l,i)=>tcount[i]?`<option value="t:${i}">${esc(l)} (${tcount[i]})</option>`:'').join('')}</optgroup>
+   </select></label>
+   <label>Jumlah soal bank slide<input id="un" class="in" type="number" min="5" max="300" value="40"></label>
    <label>Cara kerja<select id="ut" class="in"><option value="practice">Latihan (pembahasan langsung)</option><option value="exam">Simulasi ujian (kunci setelah diserahkan)</option></select></label>
   </div>
   <p id="uinfo" class="muted"></p>
   <button class="btn pri" id="ugo">Mulai</button></section>
-  <section class="card"><h2>Daftar soal</h2><table class="stack"><thead><tr><th>#</th><th>Konsep</th><th>Materi terkait</th><th>Asal</th><th>Laporan</th><th>Status</th></tr></thead><tbody>
-  ${Q.map((q,i)=>`<tr data-uq="${q.id}"><td>${i+1}</td><td>${esc(q.concept)}${q.koreksi?' <span class="tag">koreksi</span>':''}</td><td>${esc(matOf(q.m).topik)}</td><td>${{asli:'asli',sebagian:'sebagian',disusun:'disusun'}[q.asal]}</td><td>${q.lapor}</td><td>${ok.has(q.id)?'benar':done.has(q.id)?'salah':'—'}</td></tr>`).join('')}
-  </tbody></table></section>
+  <section class="card"><h2>Recall pasti (${Q.length})</h2><table class="stack"><thead><tr><th>#</th><th>Konsep</th><th>Materi terkait</th><th>Asal</th><th>Laporan</th><th>Status</th></tr></thead><tbody>${Q.map(row).join('')}</tbody></table></section>
+  <section class="card"><h2>Soal perkiraan (${P.length})</h2><p class="muted">Butir recall yang kalimatnya terpotong. Topiknya dari recall, kalimat dan opsinya ditulis ulang, kunci dari slide. Jangan dianggap sama persis dengan soal ujian.</p><table class="stack"><thead><tr><th>#</th><th>Konsep</th><th>Materi terkait</th><th>Asal</th><th>Laporan</th><th>Status</th></tr></thead><tbody>${P.map(row).join('')}</tbody></table></section>
+  <section class="card"><h2>Bank slide bertopik UAM (${bankIds.length})</h2><table class="stack"><thead><tr><th>Topik dari recall</th><th>Soal di bank</th></tr></thead><tbody>${TB.labels.map((l,i)=>`<tr><td>${esc(l)}</td><td>${tcount[i]}</td></tr>`).join('')}</tbody></table></section>
   <section class="card"><h2>Tips dari recall</h2><ul>${UAM_TIPS.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
-  <section class="card"><h2>Catatan recall yang tidak dijadikan soal</h2><p class="muted">Butir ini ada di file recall, tetapi kuncinya tidak bisa dipastikan atau kalimatnya terpotong. Supaya tidak menghafal kunci yang salah, butir ini tidak dimasukkan ke bank.</p>
-  <ul>${UAM_TIDAK.map(t=>`<li><b>${esc(t[0])}</b> — ${esc(t[1])}</li>`).join('')}</ul></section>`;
-  const opt=()=>{const f=$('#uf').value,o={uam:true,mode:$('#ut').value,n:Q.length,label:'Recall UAM 3.3'};
+  ${UAM_TIDAK.length?`<section class="card"><h2>Catatan recall yang tidak dijadikan soal</h2><ul>${UAM_TIDAK.map(t=>`<li><b>${esc(t[0])}</b> — ${esc(t[1])}</li>`).join('')}</ul></section>`:''}`;
+  const opt=()=>{const f=$('#uf').value,mode=$('#ut').value;let o={uam:true,mode,n:ALL.length,label:'Recall UAM 3.3',ids:Q.map(q=>q.id)};
     if(f==='freq'){o.freq=1;o.label+=' · sering keluar';}
     else if(f==='asli'){o.asal=['asli','sebagian'];o.label+=' · opsi asli';}
     else if(f==='new'){o.ids=Q.filter(q=>!done.has(q.id)).map(q=>q.id);o.label+=' · belum dikerjakan';}
     else if(f==='salah'){o.ids=Q.filter(q=>!ok.has(q.id)).map(q=>q.id);o.label+=' · belum benar';}
     else if(f.startsWith('d:')){const d=f.slice(2);o.ids=Q.filter(q=>matOf(q.m).dep===d).map(q=>q.id);o.label+=' · '+d;}
+    else if(f==='perk'){o.ids=P.map(q=>q.id);o.label='Perkiraan UAM 3.3';}
+    else if(f==='gab'){o.ids=ALL.map(q=>q.id);o.label+=' + perkiraan';}
+    else if(f==='bank'||f.startsWith('t:')){const t=f==='bank'?null:+f.slice(2);
+      o={mode,n:Math.max(5,+$('#un').value||40),ids:bankIds.filter(id=>t===null||TB.map[id].includes(t)),label:'Bank slide bertopik UAM'+(t===null?'':' · '+TB.labels[t])};}
     return o;};
-  const sync=()=>{const c=pick(opt()).length;$('#uinfo').textContent=c?c+' soal akan diacak urutan dan opsinya.':'Tidak ada soal untuk pilihan ini.';};
-  $('#uf').onchange=sync;$('#ut').onchange=sync;sync();
+  const sync=()=>{const f=$('#uf').value,b=f==='bank'||f.startsWith('t:');$('#un').closest('label').style.display=b?'':'none';
+    const c=pick(opt()).length;$('#uinfo').textContent=c?c+' soal, urutan dan opsinya diacak.':'Tidak ada soal untuk pilihan ini.';};
+  ['uf','ut','un'].forEach(i=>$('#'+i).onchange=sync);sync();
   $('#ugo').onclick=()=>startSesi(opt());
 }
 
@@ -373,7 +388,7 @@ function vExam(){
   $('#v').innerHTML=`<section class="card"><h2>Custom exam builder</h2>
   <p class="muted">Soal dan opsi diacak. Dalam mode ujian, kunci dan pembahasan baru muncul setelah diserahkan.</p>
   <div class="form">
-   <label>Mode<select id="xmode" class="in"><option value="all">Gabungan semua materi</option><option value="dep">Per departemen</option><option value="mat">Per materi</option><option value="sk">Per skenario PBL</option><option value="wrong">Soal yang pernah salah</option><option value="new">Soal yang belum pernah dikerjakan</option><option value="hard">Khusus soal sulit</option><option value="uam">Recall UAM 3.3 (soal angkatan lalu)</option></select></label>
+   <label>Mode<select id="xmode" class="in"><option value="all">Gabungan semua materi</option><option value="dep">Per departemen</option><option value="mat">Per materi</option><option value="sk">Per skenario PBL</option><option value="wrong">Soal yang pernah salah</option><option value="new">Soal yang belum pernah dikerjakan</option><option value="hard">Khusus soal sulit</option><option value="uam">Recall UAM 3.3 (pasti + perkiraan)</option><option value="uamtopik">Bank slide bertopik UAM</option></select></label>
    <label id="lbD" hidden>Departemen<select id="xdep" class="in">${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
    <label id="lbM" hidden>Materi<select id="xmat" class="in">${mats.map(m=>`<option value="${m.k}">${esc(m.topik)}</option>`).join('')}</select></label>
    <label id="lbS" hidden>Skenario<select id="xsk" class="in">${TUTOR.map(t=>`<option value="${t.n}">${t.n}. ${esc(t.j)}</option>`).join('')}</select></label>
@@ -392,6 +407,7 @@ function vExam(){
     else if(m==='mat'){o.mats=[$('#xmat').value];o.label=matOf($('#xmat').value).topik;}
     else if(m==='sk'){o.sk=$('#xsk').value;o.label='Skenario '+o.sk+': '+TUTOR[+o.sk-1].j;}
     else if(m==='uam'){o.uam=true;o.label='Recall UAM 3.3';}
+    else if(m==='uamtopik'){o.ids=Object.keys(UT().map);o.label='Bank slide bertopik UAM';}
     else if(['wrong','new','hard'].includes(m)){o.only=m;o.label={wrong:'Soal pernah salah',new:'Soal baru',hard:'Soal sulit'}[m];}
     else o.label='Ujian gabungan';
     return o;};

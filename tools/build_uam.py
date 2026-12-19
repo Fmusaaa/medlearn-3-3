@@ -387,18 +387,93 @@ q('50','jiwa-pemeriksaan','disusun',1,
  'Waham kejar','mudah','klinis','Slide pemeriksaan dan mood (jiwa-pemeriksaan, jiwa-mood): jenis waham, waham kejar',
  recall='"Waham bazar" (bizar)', koreksi='Satu catatan recall menjawab waham bizar. Isi waham dibicarakan buruk dan ingin dibunuh adalah waham kejar; tidak mustahil, jadi tidak bizar.')
 
+# ---------------- SOAL PERKIRAAN (asal='perkiraan') ----------------
+# Dari butir recall yang kalimatnya terpotong / opsinya tidak tercatat. Topiknya dari recall,
+# kalimat dan opsi ditulis sendiri, kunci dari slide kuliah. Dipisah dari 50 soal di atas.
+def p(id, m, lapor, stem, opts, ans, why, whyNot, concept, diff, cat, dasar, recall='', koreksi='', catatan=''):
+    q('p'+id, m, 'perkiraan', lapor, stem, opts, ans, why, whyNot, concept, diff, cat, dasar, recall, koreksi, catatan)
+
+p('01','pk-lcs',2,
+ 'Pada persiapan alat pungsi lumbal untuk analisis LCS, selain tabung steril plastik, kuliah menyebut satu tabung berisi antikoagulan. Antikoagulan yang dimaksud adalah …',
+ ['Natrium sitrat','EDTA','Heparin','Natrium fluorida','Kalium oksalat'],0,
+ 'Daftar alat pada slide: 4 tabung steril plastik (hindari gelas) dan 1 tabung natrium sitrat (larutan Na sitrat 20%).',
+ ['','EDTA tidak disebut di daftar alat pungsi lumbal pada kuliah.','Heparin tidak disebut di daftar alat pungsi lumbal pada kuliah.','Natrium fluorida adalah pengawet glukosa darah, tidak disebut untuk LCS.','Kalium oksalat tidak disebut untuk LCS.'],
+ 'Antikoagulan tabung LCS','sedang','konsep','Slide analisis LCS (pk-lcs): alat dan tabung, 1 tabung natrium sitrat 20%',
+ recall='Dua catatan menjawab EDTA dan heparin', koreksi='Jawaban recall (EDTA/heparin) tidak sesuai slide; slide menyebut natrium sitrat. Opsi asli soal ini tidak tercatat, jadi bisa saja kata-katanya berbeda saat ujian.')
+p('02','pk-lcs',2,
+ 'Seorang pasien direncanakan pungsi lumbal. Menurut kuliah, kondisi berikut yang termasuk kontraindikasi RELATIF adalah …',
+ ['Trombosit 20.000–40.000/mm³','Trombosit <20.000/mm³','Infeksi kulit lokal di lokasi pungsi','Hidrosefalus obstruktif nonkomunikans','Sedang dalam terapi antikoagulan'],0,
+ 'Slide membagi kontraindikasi: relatif = trombosit 20.000–40.000/mm³ dan terapi tienopiridin; absolut = hidrosefalus obstruktif, diatesis perdarahan belum dikoreksi, terapi antikoagulan, trombosit <20.000/mm³, stenosis kanal atau kompresi medula di atas level pungsi, infeksi kulit lokal.',
+ ['','Trombosit <20.000/mm³ adalah kontraindikasi absolut.','Infeksi kulit lokal adalah kontraindikasi absolut.','Hidrosefalus obstruktif adalah kontraindikasi absolut (risiko herniasi).','Terapi antikoagulan adalah kontraindikasi absolut; waktu pungsi menunggu obat dihentikan.'],
+ 'Kontraindikasi relatif pungsi lumbal','sedang','konsep','Slide analisis LCS (pk-lcs): kontraindikasi relatif vs absolut',
+ recall='Satu catatan: "TIK ringan–sedang"; satu catatan: "trombosit 20.000–40.000"', catatan='Jawaban "trombosit 20.000–40.000" sesuai slide. "TIK ringan–sedang" tidak ada di daftar kontraindikasi relatif; slide hanya menyebut hati-hati pada peningkatan TIK.')
+p('03','mikro-virus',3,
+ 'Pernyataan yang tepat tentang infeksi Japanese encephalitis virus (JEV) menurut kuliah adalah …',
+ ['Tidak ada antivirus spesifik; tata laksana bersifat suportif dan simptomatik','Tidak ada vaksin yang tersedia untuk mencegahnya','Diterapi dengan asiklovir intravena','Ribavirin terbukti efektif secara klinis','Ditularkan langsung dari manusia ke manusia melalui droplet'],0,
+ 'Slide tata laksana JEV: tidak ada obat antivirus spesifik; ribavirin maupun interferon tidak terbukti efektif secara klinis; penanganan suportif dan simptomatik. JEV ditularkan nyamuk Culex dengan babi dan burung air sebagai amplifier.',
+ ['','Vaksin JE tersedia (WHO merekomendasikannya di daerah endemis). Yang tidak ada adalah antivirus spesifik.','Asiklovir adalah terapi ensefalitis HSV, bukan JEV.','Slide menyebut ribavirin tidak terbukti efektif.','Manusia adalah dead-end host; penularan lewat nyamuk, bukan antarmanusia.'],
+ 'Tata laksana JEV','sedang','konsep','Slide virus (mikro-virus): tata laksana JEV; keberadaan vaksin JE dari pengetahuan standar (WHO position paper)',
+ recall='"Virus tidak punya vaksin: JEV"', koreksi='Recall menjawab JEV tidak punya vaksin. Yang benar: JEV tidak punya antivirus spesifik, sedangkan vaksinnya ada.')
+p('04','farmako-antipsi',1,
+ 'Pasien skizofrenia juga rutin minum amlodipin untuk hipertensi. Antipsikotik yang paling perlu diwaspadai dan dititrasi lambat karena risiko hipotensi adalah …',
+ ['Klozapin','Aripiprazol','Haloperidol','Sulpirid','Trifluoperazin'],0,
+ 'Hipotensi ortostatik antipsikotik terjadi lewat blokade reseptor alfa-1 adrenergik. Kuliah menyebut klozapin dititrasi lebih lambat karena hipotensi (dosis uji 12,5 mg, dinaikkan bila tanpa hipotensi). Bersama amlodipin efek penurunan tekanan darahnya bertambah.',
+ ['','Aripiprazol (generasi ketiga) efek alfa-1-nya rendah.','Haloperidol potensi tinggi dengan efek alfa-1 rendah; masalah utamanya EPS.','Sulpirid hampir tidak memblokade alfa-1.','Trifluoperazin potensi tinggi dengan efek hipotensi rendah.'],
+ 'Antipsikotik dan hipotensi','sulit','analisis','Slide antipsikotik (farmako-antipsi): antagonisme alfa-1 → hipotensi ortostatik; klozapin titrasi lambat karena hipotensi',
+ recall='"Olanzapin/risperidon aman, klozapin tidak boleh"', catatan='Stem disusun ulang dari topik recall. Bentuk soal asli mungkin "mana yang aman" atau "mana yang dihindari".')
+p('05','saraf-movement',1,
+ 'Pasien Parkinson dengan tremor dominan diberi pramipeksol. Menurut pembagian terapi farmakologis Parkinson di kuliah, obat ini bekerja dengan cara …',
+ ['Mengaktifkan reseptor dopamin secara langsung (agonis dopamin)','Menaikkan dopamin endogen sebagai prekursor','Menekan aktivitas kolinergik','Menghambat MAO-B','Menghambat COMT di perifer'],0,
+ 'Kuliah membagi terapi farmakologis Parkinson menjadi tiga prinsip: menaikkan dopamin endogen (levodopa), mengaktifkan reseptor dengan agonis dopamin (misalnya pramipeksol), dan menekan aktivitas kolinergik (antikolinergik, misalnya triheksifenidil).',
+ ['','Itu cara kerja levodopa.','Itu cara kerja antikolinergik seperti triheksifenidil.','Penghambat MAO-B adalah selegilin atau rasagilin.','Penghambat COMT adalah entakapon.'],
+ 'Golongan obat Parkinson','sedang','konsep','Slide gangguan gerak (saraf-movement): tiga prinsip terapi farmakologis; golongan pramipeksol dari pengetahuan farmakologi standar',
+ recall='"Tremor dominan: pramipeksol / levodopa"', catatan='Recall mencatat pilihan pramipeksol dan levodopa tanpa stem lengkap. Soal ini menguji golongannya, bukan pilihan obat per usia.')
+p('06','parasit-saraf',1,
+ 'Pasien dari daerah endemis malaria datang dengan koma (GCS <11) yang menetap setelah kejang berhenti dan hipoglikemia dikoreksi. Spesies Plasmodium yang ditemukan pada apusan darah tepi pasien ini adalah …',
+ ['Plasmodium falciparum','Plasmodium vivax','Plasmodium ovale','Plasmodium malariae','Plasmodium knowlesi'],0,
+ 'Definisi WHO malaria serebral dalam kuliah: koma minimal 1 jam setelah kejang berhenti atau hipoglikemia dikoreksi, dengan bentuk aseksual P. falciparum di darah tepi, tanpa penyebab koma lain. Mekanismenya sekuestrasi eritrosit terinfeksi (PfEMP-1 ke ICAM-1).',
+ ['','P. vivax dapat menimbulkan malaria berat, tetapi definisi malaria serebral di kuliah memakai P. falciparum.','P. ovale tidak menimbulkan malaria serebral khas.','P. malariae terkait sindrom nefrotik, bukan malaria serebral.','P. knowlesi tidak dibahas sebagai penyebab malaria serebral di kuliah.'],
+ 'Malaria serebral','mudah','klinis','Slide parasit SSP (parasit-saraf), slide 50–52: definisi WHO malaria serebral dan sekuestrasi',
+ recall='"Kasus malaria paling banyak" (stem tidak lengkap)', catatan='Recall hanya menulis "spesies malaria terbanyak". Dalam konteks modul saraf, soal paling mungkin tentang malaria serebral.')
+p('07','jiwa-pemeriksaan',2,
+ 'Saat pemeriksaan status mental, dokter menyebutkan sebuah nama dan alamat, lalu meminta pasien mengulanginya kembali setelah 5 menit. Fungsi yang dinilai adalah …',
+ ['Memori jangka pendek','Memori segera','Memori jangka panjang','Orientasi','Pikiran abstrak'],0,
+ 'Kuliah membagi rentang memori: segera (15–30 detik, misalnya mengeja DUNIA dari belakang atau rentang digit), jangka pendek (mengulang nama/alamat setelah 5 menit), dan jangka panjang (kejadian penting masa lalu).',
+ ['','Memori segera dinilai dalam 15–30 detik, bukan 5 menit.','Memori jangka panjang menilai kejadian masa lalu, misalnya sekolah dulu di mana.','Orientasi menilai waktu, tempat, dan orang.','Pikiran abstrak dinilai dengan peribahasa atau persamaan.'],
+ 'Pemeriksaan memori','sedang','konsep','Slide pemeriksaan psikiatri (jiwa-pemeriksaan): rentang memori',
+ recall='"Melakukan pertanyaan 2× pada pasien berguna untuk? (konsentrasi?)" dan "mengulang pernyataan pasien masuk ke apa? (validasi?)"', catatan='Dua butir recall ini tidak jelas maksudnya. Soal ini adalah tafsiran terdekat yang ada di slide (mengulang informasi untuk menilai memori). Kalau di ujian maksudnya teknik wawancara, jawabannya bisa berbeda.')
+p('08','jiwa-cemas',1,
+ 'Perempuan 32 tahun merasa cemas hampir setiap hari selama 6 bulan terakhir tentang banyak hal (pekerjaan, keluarga, kesehatan). Ia gelisah, sering sakit kepala, sulit santai, berkeringat, berdebar, dan mulutnya kering. Tidak ada serangan panik mendadak dan tidak ada peristiwa traumatik. Diagnosis yang paling sesuai adalah …',
+ ['Gangguan cemas menyeluruh (F41.1)','Gangguan panik','Fobia sosial','Gangguan stres pascatrauma','Gangguan penyesuaian'],0,
+ 'F41.1 di kuliah: anxietas primer hampir setiap hari selama beberapa minggu, biasanya beberapa bulan, mencakup kecemasan masa depan, ketegangan motorik (gelisah, sakit kepala, tidak bisa santai), dan overaktivitas otonom (berkeringat, takikardia, mulut kering).',
+ ['','Gangguan panik ditandai serangan cemas berat yang datang mendadak dan berulang.','Fobia sosial terbatas pada situasi sosial tertentu.','PTSD memerlukan peristiwa traumatik luar biasa.','Gangguan penyesuaian berawal dalam 1 bulan setelah perubahan hidup atau stresor bermakna.'],
+ 'Gangguan cemas menyeluruh','mudah','klinis','Slide cemas (jiwa-cemas): kriteria F41.1',
+ recall='"Pasien merasa cemas selama 6 bulan terakhir dan … termasuk gangguan apa" (kalimat terpotong)')
+p('09','rehab-stroke',1,
+ 'Laki-laki 62 tahun dirawat karena stroke hemisfer kanan dengan hemiparesis kiri, kondisi sudah stabil. Menurut kuliah rehabilitasi stroke, mobilisasi pada fase akut dianjurkan dimulai …',
+ ['Setelah 24 jam, kecuali ada kontraindikasi','Segera dalam 6 jam pertama pada semua pasien','Setelah 2 minggu tirah baring','Setelah pasien bisa berjalan sendiri','Setelah fase subakut selesai'],0,
+ 'Slide early mobilization: definisinya belum disepakati tetapi dipertimbangkan dalam 72 jam pertama; rekomendasi mobilisasi setelah 24 jam kecuali ada kontraindikasi. Tujuannya mencegah komplikasi sekunder seperti dekubitus, kontraktur, DVT, dan nyeri bahu sisi lumpuh.',
+ ['','Mobilisasi sangat dini dalam 24 jam pertama tidak dianjurkan.','Tirah baring lama justru menambah komplikasi sekunder.','Menunggu pasien bisa berjalan sendiri akan menunda rehabilitasi.','Rehabilitasi sudah dimulai di fase akut, bukan menunggu fase subakut selesai.'],
+ 'Mobilisasi dini pasca stroke','sedang','klinis','Slide rehabilitasi stroke (rehab-stroke): early mobilization, mobilisasi setelah 24 jam',
+ recall='"Rehabilitasi medik pasca stroke hemisfer kanan …" (kalimat terpotong)', catatan='Isi pertanyaan asli tidak tercatat. Topik rehabilitasi yang paling sering diuji dari slide adalah waktu mobilisasi dan pencegahan komplikasi sekunder.')
+p('10','mikro-bakteri',1,
+ 'Dari LCS pasien meningitis ditemukan diplokokus Gram positif berbentuk lanset, pada agar darah tampak hemolisis alfa. Uji lanjutan untuk memastikan Streptococcus pneumoniae adalah …',
+ ['Uji optokin (dan kelarutan dalam garam empedu)','Uji koagulase','Uji basitrasin','Uji CAMP','Uji indol'],0,
+ 'S. pneumoniae dan S. viridans sama-sama hemolisis alfa. S. pneumoniae sensitif optokin (ada zona hambat) dan larut dalam garam empedu, sedangkan S. viridans resisten.',
+ ['','Koagulase untuk membedakan S. aureus dari Staphylococcus lain.','Basitrasin untuk Streptococcus grup A (hemolisis beta).','CAMP untuk Streptococcus grup B.','Indol untuk Enterobacteriaceae.'],
+ 'Identifikasi S. pneumoniae','mudah','konsep','Slide bakteri (mikro-bakteri) dan buku praktikum (mikro-praktikum): optokin dan garam empedu',
+ recall='"Uji selanjutnya setelah diketahui S. pneumoniae" (tanpa stem lengkap)')
+p('11','saraf-infeksi',1,
+ 'Rute penyebaran infeksi ke sistem saraf pusat (termasuk meningoensefalitis) yang paling sering menurut kuliah adalah …',
+ ['Hematogen','Perkontinuitatum dari sinus atau telinga','Inokulasi langsung akibat trauma','Melalui saraf tepi','Limfogen'],0,
+ 'Kuliah menyebut hematogen sebagai rute tersering, lalu perkontinuitatum dari sinus, telinga, mata, dan gigi, inokulasi akibat trauma, serta lewat saraf (HSV, VZV, rabies).',
+ ['','Perkontinuitatum lebih jarang daripada hematogen.','Inokulasi trauma lebih jarang.','Jalur saraf khas virus tertentu (HSV, VZV, rabies).','Limfogen tidak disebut; otak tidak punya jaringan limfe klasik.'],
+ 'Rute infeksi SSP','mudah','mekanisme','Slide infeksi SSP (saraf-infeksi): rute penyebaran; PA SSP (pa-ssp1) juga menyebut hematogen',
+ recall='"Mekanisme meningoensefalitis" (hanya topik)')
+
 # ---------- catatan recall yang TIDAK dijadikan soal berkunci ----------
 TIDAK = [
- ['Antikoagulan untuk pemeriksaan LCS','Recall bertentangan (EDTA vs heparin) dan slide analisis LCS yang dirangkum MEDLEARN tidak menyebutnya. Kunci tidak bisa dipastikan.'],
- ['Kontraindikasi relatif pungsi lumbal','Recall bertentangan ("TIK ringan–sedang" vs "trombosit 20.000–40.000"). Slide menyebut trombosit <20.000/µL harus dikoreksi dulu. Opsi asli tidak tercatat.'],
- ['Virus yang tidak memiliki vaksin (jawaban recall: JEV)','Vaksin Japanese encephalitis sebenarnya ada. Slide kuliah hanya menyebut tidak ada antivirus spesifik untuk JEV. Opsi asli tidak tercatat, jadi tidak dibuat soal agar tidak menghafal kunci yang keliru.'],
- ['Pasien skizofrenia yang minum amlodipin: antipsikotik yang aman/tidak boleh','Recall: olanzapin/risperidon aman, klozapin tidak boleh. Tidak ditemukan di slide; opsi asli tidak tercatat.'],
- ['Terapi Parkinson tremor dominan (pramipeksol / levodopa)','Tidak ditemukan di slide yang dirangkum MEDLEARN; opsi asli tidak tercatat.'],
- ['Spesies malaria terbanyak','Hanya satu catatan, tanpa opsi dan tanpa konteks wilayah.'],
- ['"Melakukan pertanyaan 2× pada pasien berguna untuk?" dan "mengulang pernyataan pasien masuk ke apa?"','Jawaban recall ragu-ragu (konsentrasi? validasi?) dan opsi tidak lengkap.'],
- ['Cemas selama 6 bulan terakhir: termasuk gangguan apa','Kalimat soal di recall terpotong.'],
- ['Rehabilitasi medik pasca stroke hemisfer kanan','Kalimat soal di recall terpotong.'],
- ['Uji lanjutan setelah diketahui S. pneumoniae; mekanisme meningoensefalitis','Hanya topik, tanpa pertanyaan lengkap.'],
+ ['"Mengulang pernyataan pasien masuk ke apa?" (teknik wawancara)','Tidak ditemukan di slide; tafsiran terdekat (pemeriksaan memori) dijadikan soal perkiraan uam-p07.'],
 ]
 TIPS = [
  'Pelajari semua mekanisme pertahanan jiwa (matur dan imatur): disebut banyak keluar.',
@@ -409,12 +484,55 @@ TIPS = [
  'Radiologi: satu catatan menulis "belajar radiologi … tiba-tiba keluar lumayan banyak".',
 ]
 
+# ---------- topik UAM pada bank slide (pencocokan kata kunci per materi) ----------
+T=[ # (label, materi list, regex)
+ ('TIK, CPP, Monro-Kellie, herniasi',['saraf-tik','pa-ssp1'],r'CPP|MAP|Monro|isi (kranium|cranium|rongga)|herniasi|SOL|space occupying'),
+ ('UMN vs LMN, jaras motorik, pleksus',['saraf-motorik'],r'UMN|LMN|presentral|kornu anterior|spastik|flaksid|Erb|Klumpke|supraklavikular'),
+ ('Saraf kranial: batas UMN-LMN, penggerak mata, vagus',['saraf-kranial'],r'nukleus|batang otak|UMN|LMN|okulomotor|troklear|abdusen|bola mata|vagus|sentral|perifer'),
+ ('Mati batang otak',['saraf-mbo'],r'refleks|batang otak|apnea|pupil|kornea|okulo|gag|muntah'),
+ ('Stroke: onset, hemoragik vs iskemik',['saraf-stroke'],r'mendadak|onset|definisi|hemoragik|perdarahan|Siriraj|tekanan darah|hipertensi'),
+ ('CT/radiologi stroke dan trauma',['rad-cns'],r'hiperdens|hipodens|perdarahan|infark|stroke|epidural|subdural|CT'),
+ ('Rehabilitasi stroke: mobilisasi dan komplikasi',['rehab-stroke'],r'mobilisasi|komplikasi sekunder|nyeri bahu'),
+ ('Neurodegeneratif dan gangguan gerak',['saraf-movement','pa-ssp2'],r'substansia nigra|Lewy|Alzheimer|neurofibril|Hirano|senil|Sydenham|chorea minor|agonis dopamin|levodopa'),
+ ('Trauma kepala dan perdarahan intrakranial',['pa-ssp2'],r'epidural|subdural|lucid|meningea media|subaraknoid'),
+ ('Meningens, kelainan kongenital, metastasis',['pa-ssp1','pa-ssp2'],r'duramater|arakhnoid|piamater|selaput otak|spina bifida|meningokel|ensefalokel|kranium bifidum|metasta|limfe'),
+ ('Meningitis: etiologi per usia, rute infeksi',['pa-ssp1','mikro-bakteri','saraf-infeksi'],r'influenzae|neonatus|anak|hematogen|rute penyebaran|penjalaran'),
+ ('Analisis LCS: tabung, warna, penyimpanan, kontraindikasi',['pk-lcs'],r'tabung|merah|xantokrom|subaraknoid|PSA|suhu|simpan|kontraindikasi|trombosit|sitrat|antikoagul|tuberkulo'),
+ ('Meningitis TB',['saraf-infeksi','mikro-bakteri'],r'tuberkulo|TB'),
+ ('Virus SSP: herpes, VZV, JEV, polio',['mikro-virus','mikro-praktikum'],r'HSV|herpes|VZV|zoster|Tzanck|JEV|Japanese|polio|kornu anterior'),
+ ('Jamur SSP: Cryptococcus, Histoplasma',['mikro-jamur'],r'Cryptococcus|kriptokok|Histoplasma|dimorfik|amfoterisin|burung|tinta India'),
+ ('Identifikasi bakteri: katalase, optokin, agar coklat',['mikro-imvic','mikro-praktikum','mikro-bakteri'],r'katalase|optokin|optochin|coklat|cokelat|faktor X|faktor V|Haemophilus|empedu'),
+ ('Tetanus: gejala khas',['saraf-tetanus'],r'trismus|risus|opistotonus|spasme|gejala|definisi|kaku'),
+ ('Naegleria, Acanthamoeba, malaria serebral',['parasit-saraf'],r'Naegleria|PAM|flagel|Acanthamoeba|malaria serebral|falciparum|hidung|olfakt'),
+ ('Antiepilepsi: mekanisme, interaksi, lansia',['farmako-antiepi','saraf-epilepsi-tx'],r'vigabatrin|GABA|CYP|induk|lansia|amlodipin|karbamazepin|fenitoin|levetirasetam|progesteron|estrogen|valproat'),
+ ('Klasifikasi epilepsi ILAE',['saraf-epilepsi'],r'ILAE|fokal|focal|umum|generalized|unknown|klasifikasi'),
+ ('Antipsikotik dan antidepresan',['farmako-antipsi'],r'klozapin|aripiprazol|risperidon|olanzapin|alfa-1|hipotensi|resisten|agranulosit'),
+ ('Depresi dan mood',['jiwa-mood'],r'2 minggu|dua minggu|episode depresi|F32|waham|aripiprazol'),
+ ('Mekanisme pertahanan jiwa',['jiwa-pertahanan'],r'rasionalisasi|intelektual|denial|penyangkalan|reaksi formasi|disosiasi|proyeksi|represi|sublimasi|displacement'),
+ ('Gangguan kepribadian',['jiwa-kepribadian'],r'cluster|klaster|narsis|eksentrik|dramatik|paranoid|histrionik|antisosial'),
+ ('Pemeriksaan psikiatri: arus pikir, waham, memori',['jiwa-pemeriksaan'],r'flight|arus pikir|sirkumstansial|tangensial|waham|memori|inkoheren'),
+ ('Gangguan cemas menyeluruh',['jiwa-cemas'],r'F41\.1|menyeluruh|GAD'),
+]
+
+def topik_map(data_path):
+    import re
+    d=json.load(open(data_path)); M={}
+    for i,(lab,ms,rx) in enumerate(T):
+        for x in d['q']:
+            if x['m'] not in ms: continue
+            txt=' '.join([x['stem'],x['concept'],x['opts'][x['ans']],x['why']])
+            if re.search(rx,txt,re.I): M.setdefault(x['id'],[]).append(i)
+    return M
+
 if __name__ == '__main__':
     ids=[x['id'] for x in Q]; assert len(ids)==len(set(ids))
     out = '/* Recall UAM 3.3 — dari Drive "UAM 3.3.pdf" (catatan recall angkatan sebelumnya). Dibangkitkan oleh tools/build_uam.py; jangan diedit manual. */\n'
     out += 'const UAMQ=' + json.dumps(Q, ensure_ascii=False) + ';\n'
     out += 'const UAM_TIDAK=' + json.dumps(TIDAK, ensure_ascii=False) + ';\n'
     out += 'const UAM_TIPS=' + json.dumps(TIPS, ensure_ascii=False) + ';\n'
+    M=topik_map(sys.argv[2] if len(sys.argv)>2 else 'data.json')
+    out += 'const UAM_TOPIK=' + json.dumps({'labels':[x[0] for x in T],'map':M}, ensure_ascii=False) + ';\n'
     open(sys.argv[1], 'w').write(out)
+    print('bank bertopik UAM:', len(M))
     from collections import Counter
     print(len(Q), Counter(x['asal'] for x in Q), Counter(x['m'] for x in Q))

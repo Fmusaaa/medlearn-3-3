@@ -505,13 +505,13 @@ const TRAINCOUNT=10;
    kor:UAMQ.filter(q=>q.koreksi).length};});
  ok('Bank Recall UAM termuat dan valid',u1.n>=40&&u1.rows===u1.n&&u1.bad.length===0,u1.n+' soal, invalid: '+u1.bad.join(','));
  ok('Halaman Recall UAM menyebut sumber dan bahwa ini bukan soal resmi',u1.t.includes('UAM 3.3.pdf')&&u1.t.includes('bukan soal resmi'));
- ok('Catatan recall yang tidak dijadikan soal ditampilkan',u1.t.includes('tidak dijadikan soal')&&u1.t.includes('JEV'));
+ ok('Soal perkiraan dipisah dari recall pasti',u1.t.includes('Soal perkiraan (')&&u1.t.includes('Recall pasti ('));
  await pg.select('#uf','freq'); await new Promise(r=>setTimeout(r,100));
- const fq=await pg.evaluate(()=>({info:document.querySelector('#uinfo').textContent,exp:UAMQ.filter(q=>q.lapor>=2).length}));
+ const fq=await pg.evaluate(()=>({info:document.querySelector('#uinfo').textContent,exp:UAMQ.filter(q=>q.lapor>=2&&q.asal!=='perkiraan').length}));
  ok('Filter "sering keluar" menghitung soal dengan ≥2 laporan',fq.info.startsWith(fq.exp+' soal'),fq.info);
  await pg.select('#uf','all'); await pg.click('#ugo'); await new Promise(r=>setTimeout(r,150));
- const u2=await pg.evaluate(()=>({N:UAMQ.length,n:SES.qs.length,all:SES.qs.every(q=>q.uam),tag:document.querySelector('.qhead').innerText}));
- ok('Sesi latihan Recall UAM memakai semua soal recall',u2.n===u2.N&&u2.all&&u2.tag.includes('recall UAM'),u2.n+'');
+ const u2=await pg.evaluate(()=>({N:UAMQ.filter(q=>q.asal!=='perkiraan').length,n:SES.qs.length,all:SES.qs.every(q=>q.uam),tag:document.querySelector('.qhead').innerText}));
+ ok('Sesi default memakai recall pasti saja (tanpa perkiraan)',u2.n===u2.N&&u2.all&&u2.tag.includes('recall UAM'),u2.n+'');
  // jawab salah soal pertama -> pembahasan menyebut recall + dasar kunci
  await pg.evaluate(()=>{const q=SES.qs[0],o=SES.ord[0];const wrong=o.findIndex(x=>x.i!==q.ans);document.querySelectorAll('[data-o]')[wrong].click();});
  await new Promise(r=>setTimeout(r,100));
@@ -520,6 +520,9 @@ const TRAINCOUNT=10;
  // soal dengan koreksi tampil labelnya
  const u4=await pg.evaluate(()=>{const i=SES.qs.findIndex(q=>q.koreksi);SES.i=i;SES.ans[i]=SES.ord[i].findIndex(x=>x.i===SES.qs[i].ans);renderQ();return document.querySelector('.fb').innerText;});
  ok('Soal dengan jawaban recall keliru menampilkan Koreksi',u4.includes('Koreksi:'));
+
+ const u2b=await pg.evaluate(()=>!SES.qs.some(q=>q.asal==='perkiraan'));
+ ok('Soal perkiraan tidak tercampur di sesi recall pasti',u2b);
  await pg.evaluate(()=>{window.confirm=()=>true;}); await pg.click('#fin'); await new Promise(r=>setTimeout(r,150));
  const u5=await pg.evaluate(()=>{const a=S.att[S.att.length-1];return {uam:!!a.uam,w:S.wrong.filter(w=>w.id.startsWith('uam-')).length,h:document.querySelector('#v').innerText.includes('Recall UAM 3.3')};});
  ok('Hasil Recall UAM tersimpan dan soal salah masuk Catatan Salah',u5.uam&&u5.w>=1&&u5.h,u5.w+' salah');
@@ -535,6 +538,26 @@ const TRAINCOUNT=10;
  await go('uam');
  const u9=await pg.evaluate(()=>document.querySelector('#v').innerText.match(/Nilai terakhir\s*\n?\s*(\d+%)/));
  ok('Kartu nilai terakhir Recall UAM terisi',!!u9);
+
+ // 22. soal perkiraan dan bank bertopik UAM
+ await go('uam'); await pg.select('#uf','perk'); await new Promise(r=>setTimeout(r,100)); await pg.click('#ugo'); await new Promise(r=>setTimeout(r,150));
+ const p1=await pg.evaluate(()=>({n:SES.qs.length,all:SES.qs.every(q=>q.asal==='perkiraan'),N:UAMQ.filter(q=>q.asal==='perkiraan').length,tag:document.querySelector('.qhead').innerText}));
+ ok('Sesi soal perkiraan hanya berisi soal perkiraan dan diberi label',p1.n===p1.N&&p1.all&&p1.tag.includes('perkiraan UAM'),p1.n+'');
+ await pg.evaluate(()=>{SES.ans[0]=0;renderQ();});
+ const p2=await pg.evaluate(()=>document.querySelector('.fb').innerText);
+ ok('Pembahasan soal perkiraan menyebut statusnya',p2.includes('Perkiraan dari recall'));
+ await go('uam'); await pg.select('#uf','bank'); await new Promise(r=>setTimeout(r,100));
+ const b1=await pg.evaluate(()=>({info:document.querySelector('#uinfo').textContent,n:Object.keys(UAM_TOPIK.map).length,shown:document.querySelector('#un').closest('label').style.display}));
+ ok('Pilihan bank slide bertopik UAM aktif',/^40 soal/.test(b1.info)&&b1.n>=150&&b1.shown==='',b1.n+' soal bertopik; '+b1.info);
+ await pg.click('#ugo'); await new Promise(r=>setTimeout(r,150));
+ const b2=await pg.evaluate(()=>({n:SES.qs.length,bank:SES.qs.every(q=>!q.uam&&UAM_TOPIK.map[q.id]),tag:document.querySelector('.qhead').innerText}));
+ ok('Sesi bank bertopik UAM memakai soal slide berlabel topik UAM',b2.n===40&&b2.bank&&b2.tag.includes('topik UAM'),b2.n+'');
+ await go('uam'); await pg.select('#uf','t:0'); await new Promise(r=>setTimeout(r,100));
+ const b3=await pg.evaluate(()=>{const exp=Object.values(UAM_TOPIK.map).filter(v=>v.includes(0)).length;return {info:document.querySelector('#uinfo').textContent,exp};});
+ ok('Filter per topik UAM menghitung benar',b3.info.startsWith(Math.min(40,b3.exp)+' soal'),b3.info);
+ await go('exam'); await pg.select('#xmode','uamtopik'); await new Promise(r=>setTimeout(r,100));
+ const b4=await pg.evaluate(()=>document.querySelector('#xinfo').textContent);
+ ok('Exam Simulator punya mode bank bertopik UAM',/\d+/.test(b4),b4);
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');
