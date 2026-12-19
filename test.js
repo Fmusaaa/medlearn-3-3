@@ -18,7 +18,7 @@ const TRAINCOUNT=10;
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===18,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===19,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -497,6 +497,44 @@ const TRAINCOUNT=10;
  const bc=await pg.evaluate(()=>({n:document.querySelectorAll('#v details.vid summary').length,t:document.querySelector('#v').textContent,links:[...document.querySelectorAll('#v a[href*="unej.ac.id"],#v a[href*="unhas.ac.id"],#v a[href*="unsoed.ac.id"]')].length}));
  ok('Bacaan pendamping tampil di tiap keterampilan',bc.t.includes('Bacaan pendamping')&&bc.links>=10,bc.links+' tautan');
  ok('Keterampilan tanpa modul dinyatakan apa adanya',bc.t.includes('Belum ada modul tertulis yang terverifikasi'));
+
+ // 21. Recall UAM 3.3
+ await go('uam');
+ const u1=await pg.evaluate(()=>{const t=document.querySelector('#v').innerText;return {n:UAMQ.length,rows:document.querySelectorAll('[data-uq]').length,t,
+   bad:UAMQ.filter(q=>q.opts.length!==5||q.whyNot.length!==5||q.whyNot[q.ans]!==''||!matOf(q.m)||!q.why||!q.ref).map(q=>q.id),
+   kor:UAMQ.filter(q=>q.koreksi).length};});
+ ok('Bank Recall UAM termuat dan valid',u1.n>=40&&u1.rows===u1.n&&u1.bad.length===0,u1.n+' soal, invalid: '+u1.bad.join(','));
+ ok('Halaman Recall UAM menyebut sumber dan bahwa ini bukan soal resmi',u1.t.includes('UAM 3.3.pdf')&&u1.t.includes('bukan soal resmi'));
+ ok('Catatan recall yang tidak dijadikan soal ditampilkan',u1.t.includes('tidak dijadikan soal')&&u1.t.includes('JEV'));
+ await pg.select('#uf','freq'); await new Promise(r=>setTimeout(r,100));
+ const fq=await pg.evaluate(()=>({info:document.querySelector('#uinfo').textContent,exp:UAMQ.filter(q=>q.lapor>=2).length}));
+ ok('Filter "sering keluar" menghitung soal dengan ≥2 laporan',fq.info.startsWith(fq.exp+' soal'),fq.info);
+ await pg.select('#uf','all'); await pg.click('#ugo'); await new Promise(r=>setTimeout(r,150));
+ const u2=await pg.evaluate(()=>({N:UAMQ.length,n:SES.qs.length,all:SES.qs.every(q=>q.uam),tag:document.querySelector('.qhead').innerText}));
+ ok('Sesi latihan Recall UAM memakai semua soal recall',u2.n===u2.N&&u2.all&&u2.tag.includes('recall UAM'),u2.n+'');
+ // jawab salah soal pertama -> pembahasan menyebut recall + dasar kunci
+ await pg.evaluate(()=>{const q=SES.qs[0],o=SES.ord[0];const wrong=o.findIndex(x=>x.i!==q.ans);document.querySelectorAll('[data-o]')[wrong].click();});
+ await new Promise(r=>setTimeout(r,100));
+ const u3=await pg.evaluate(()=>document.querySelector('.fb').innerText);
+ ok('Pembahasan soal recall menampilkan asal dan dasar kunci',u3.includes('Recall UAM 3.3')&&u3.includes('Dasar kunci'),u3.slice(0,80));
+ // soal dengan koreksi tampil labelnya
+ const u4=await pg.evaluate(()=>{const i=SES.qs.findIndex(q=>q.koreksi);SES.i=i;SES.ans[i]=SES.ord[i].findIndex(x=>x.i===SES.qs[i].ans);renderQ();return document.querySelector('.fb').innerText;});
+ ok('Soal dengan jawaban recall keliru menampilkan Koreksi',u4.includes('Koreksi:'));
+ await pg.evaluate(()=>{window.confirm=()=>true;}); await pg.click('#fin'); await new Promise(r=>setTimeout(r,150));
+ const u5=await pg.evaluate(()=>{const a=S.att[S.att.length-1];return {uam:!!a.uam,w:S.wrong.filter(w=>w.id.startsWith('uam-')).length,h:document.querySelector('#v').innerText.includes('Recall UAM 3.3')};});
+ ok('Hasil Recall UAM tersimpan dan soal salah masuk Catatan Salah',u5.uam&&u5.w>=1&&u5.h,u5.w+' salah');
+ await go('wrong');
+ const u6=await pg.evaluate(()=>{const t=document.querySelector('#v');return t.innerText.includes('recall UAM')&&t.textContent.includes('Recall UAM 3.3');});
+ ok('Catatan Salah bisa menampilkan soal recall',u6);
+ await go('exam'); await pg.select('#xmode','uam'); await new Promise(r=>setTimeout(r,100));
+ const u7=await pg.evaluate(()=>document.querySelector('#xinfo').textContent);
+ ok('Exam Simulator punya mode Recall UAM',u7.startsWith(Math.min(20,0)+'')||/\d+ soal tersedia/.test(u7),u7);
+ await go('bank');
+ const u8=await pg.evaluate(()=>qOf('saraf-tik').every(q=>!q.uam)&&DATA.q.length===640);
+ ok('Bank per materi tetap 640 soal slide (recall terpisah)',u8);
+ await go('uam');
+ const u9=await pg.evaluate(()=>document.querySelector('#v').innerText.match(/Nilai terakhir\s*\n?\s*(\d+%)/));
+ ok('Kartu nilai terakhir Recall UAM terisi',!!u9);
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');

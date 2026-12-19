@@ -24,6 +24,7 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 | Peta Konsep | Skenario → departemen → materi, dari pemetaan inventaris |
 | Simulator Kasus | 5 skenario tutorial, 29 langkah penalaran (Skenario 1 bersumber ICHD-3 dan konsensus EHF karena tidak ada slide khusus nyeri kepala) |
 | Pretest Parasit | 20 soal praktikum parasitologi, 15 dengan ilustrasi skematik, rujukan nomor slide |
+| Recall UAM | 50 soal dari catatan recall UAM 3.3 angkatan sebelumnya (Drive: UAM 3.3.pdf). Tiap soal diberi label asal (opsi asli / sebagian / disusun ulang), jumlah laporan, dasar kunci dari slide, dan koreksi bila jawaban recall keliru. Butir yang kuncinya tidak pasti dicatat terpisah, tidak dijadikan soal. Sumber data: `tools/build_uam.py` → `uam.js` |
 | Glosarium | Istilah dari bank soal |
 | Nalar Klinis | 10 topik pembanding, 118 butir dari tabel di slide |
 | Referensi | Tautan berkas Drive dan sumber yang tercetak di slide |
