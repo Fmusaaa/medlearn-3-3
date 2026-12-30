@@ -18,7 +18,7 @@ const TRAINCOUNT=10;
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===19,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===21,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -558,6 +558,43 @@ const TRAINCOUNT=10;
  await go('exam'); await pg.select('#xmode','uamtopik'); await new Promise(r=>setTimeout(r,100));
  const b4=await pg.evaluate(()=>document.querySelector('#xinfo').textContent);
  ok('Exam Simulator punya mode bank bertopik UAM',/\d+/.test(b4),b4);
+
+ // 23. UAM Cerebrum
+ const w8=ms=>new Promise(r=>setTimeout(r,ms));
+ await go('cer'); await pg.select('#co','urut'); await pg.click('#cgo'); await w8(150);
+ const c2=await pg.evaluate(()=>({n:CERQ.length,o:SES.qs.map(q=>q.no).join()===CERQ.map(q=>q.no).join(),beda:CERQ.filter(q=>'ABCDE'[q.ans]!==q.kpdf).map(q=>q.no).join(),bad:CERQ.filter(q=>q.opts.length!==5||!matOf(q.m)||!q.why).length}));
+ ok('UAM Cerebrum 73 soal, urut PDF, hanya nomor 28 beda kunci',c2.n===73&&c2.o&&c2.beda==='28'&&!c2.bad);
+ const c3=await pg.evaluate(()=>{SES.i=27;SES.ans[27]=0;renderQ();const f=document.querySelector('.fb').innerText;return f.includes('Koreksi:')&&f.toLowerCase().includes('mengapa opsi lain salah');});
+ ok('Cerebrum nomor 28 menampilkan koreksi dan alasan opsi salah',c3);
+ // 24. Soal Drive 3.3
+ await go('drive');
+ const d1=await pg.evaluate(()=>({n:DRVQ.length,f:DRV_FILE.length,rows:document.querySelectorAll('[data-dq]').length,t:document.querySelector('#v').innerText,uniq:new Set(DRVQ.map(q=>q.id)).size,
+   bad:DRVQ.filter(q=>q.opts.length<4||q.opts.length>5||q.whyNot.length!==q.opts.length||!(q.ans<q.opts.length)||!matOf(q.m)||!q.why||!q.stem||new Set(q.opts).size!==q.opts.length||/Halaman \d|\\|(Pilihan|Opsi) [A-E]\b/.test(q.stem+q.opts.join(' ')+q.why)).map(q=>q.id),
+   per:DRV_FILE.map((_,i)=>DRVQ.filter(q=>q.fi===i).length)}));
+ ok('Soal Drive: 522 soal dari 26 file, semua valid',d1.n===522&&d1.uniq===522&&d1.f===26&&d1.rows===26&&!d1.bad.length,d1.bad.join(','));
+ ok('Tiap file berisi 20 atau 21 soal',d1.per.every(n=>n===20||n===21));
+ ok('Halaman Soal Drive menyatakan bukan soal resmi',d1.t.includes('bukan soal resmi'));
+ await pg.click('[data-dgo="3"]'); await w8(150);
+ const d2=await pg.evaluate(()=>({n:SES.qs.length,f:SES.qs.every(q=>q.fi===3),o:SES.qs.map(q=>q.no).join()===[...Array(21)].map((_,i)=>i+1).join(),t:document.querySelector('.qhead').innerText}));
+ ok('Mulai per materi membuka semua soal Stroke berurutan',d2.n===21&&d2.f&&d2.o&&d2.t.includes('Soal Drive')&&!d2.t.includes('undefined'));
+ const d3=await pg.evaluate(()=>{SES.i=14;const q=SES.qs[14];SES.ans[14]=SES.ord[14].findIndex(x=>x.i!==q.ans);renderQ();const e=document.querySelector('.fb');return {t:e.innerText,d:!!e.querySelector('details'),a:!!e.querySelector('a[href*="drive.google.com"]')};});
+ ok('Pembahasan Soal Drive menampilkan sumber dan catatan, tanpa bagian kosong',d3.t.includes('nomor 15')&&d3.t.includes('Catatan:')&&!d3.d&&d3.a);
+ await pg.evaluate(()=>{SES.qs.forEach((q,i)=>{if(i!==14)SES.ans[i]=SES.ord[i].findIndex(x=>x.i===q.ans);});window.confirm=()=>true;renderQ();}); await pg.click('#fin'); await w8(150);
+ const d4=await pg.evaluate(()=>{const a=S.att[S.att.length-1];return {d:!!a.drv,u:!!a.uam||!!a.cer,b:a.items.filter(i=>i.ok).length,w:S.wrong.some(w=>w.id==='drv-04-15'),h:document.querySelector('#v').innerText.includes('Hasil: Soal Drive')};});
+ ok('Hasil Soal Drive tersimpan terpisah',d4.d&&!d4.u&&d4.b===20&&d4.w&&d4.h,d4.b+'/21');
+ await pg.click('#again'); await w8(150); ok('Ulangi sesi tetap memakai Soal Drive',await pg.evaluate(()=>SES.qs.length===21&&SES.qs.every(q=>q.drv)));
+ await go('wrong'); ok('Catatan Salah menampilkan Soal Drive',await pg.evaluate(()=>document.querySelector('#v').textContent.includes('Soal Drive')));
+ await go('drive'); await pg.select('#df','f:Jiwa'); await pg.evaluate(()=>{const x=document.querySelector('#dn');x.value=50;x.onchange();}); await pg.select('#dt','exam'); await pg.click('#dgo'); await w8(150);
+ ok('Simulasi per folder Jiwa, 50 soal, kunci disembunyikan',await pg.evaluate(()=>{document.querySelector('[data-o]').click();return SES.qs.length===50&&SES.qs.every(q=>DRV_FILE[q.fi].f==='Jiwa')&&!document.querySelector('.fb');}));
+ await go('drive'); await pg.select('#df','2'); await pg.click('#dgo'); await w8(150);
+ ok('Soal Motorik 4 opsi tampil benar',await pg.evaluate(()=>document.querySelectorAll('[data-o]').length===4));
+ await go('drive'); await pg.select('#dp','salah'); await w8(80); ok('Filter terakhir salah Soal Drive',await pg.evaluate(()=>document.querySelector('#dinfo').textContent.startsWith('1 soal dari 1')));
+ await go('exam'); await pg.select('#xmode','drv'); await pg.evaluate(()=>{const x=document.querySelector('#xn');x.value=100;x.onchange();});
+ ok('Exam Simulator punya mode Soal Drive',await pg.evaluate(()=>document.querySelector('#xinfo').textContent.startsWith('100 soal')));
+ await go('bank'); ok('Bank slide tetap 640 soal',await pg.evaluate(()=>DATA.q.length===640&&DATA.q.every(q=>!q.drv)));
+ await pg.setViewport({width:390,height:844}); await go('drive');
+ ok('Halaman Soal Drive tidak meluber di layar HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await pg.screenshot({path:'/tmp/dr_hp.png',fullPage:false}); await pg.setViewport({width:1200,height:900}); await w8(100); await pg.screenshot({path:'/tmp/dr.png'});
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');

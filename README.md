@@ -25,6 +25,8 @@ Aplikasi statis satu halaman. Tidak butuh server, tidak butuh Google Sheets. Sel
 | Simulator Kasus | 5 skenario tutorial, 29 langkah penalaran (Skenario 1 bersumber ICHD-3 dan konsensus EHF karena tidak ada slide khusus nyeri kepala) |
 | Pretest Parasit | 20 soal praktikum parasitologi, 15 dengan ilustrasi skematik, rujukan nomor slide |
 | Recall UAM | Tiga kelompok terpisah dari catatan recall UAM 3.3 angkatan sebelumnya (Drive: UAM 3.3.pdf): 50 soal recall pasti (label opsi asli / sebagian / disusun ulang, jumlah laporan, dasar kunci dari slide, koreksi bila recall keliru); 11 soal perkiraan dari butir recall yang kalimatnya terpotong (kalimat dan opsi ditulis ulang, kunci dari slide); 237 soal bank slide yang topiknya muncul di recall (pencocokan kata kunci per materi). Sumber data: `tools/build_uam.py` → `uam.js` |
+| UAM Cerebrum | 73 soal dari `UAM_3.3_Cerebrum.pdf`, terpisah dari Recall UAM. Kunci nomor 28 diubah dari EDTA ke natrium sitrat sesuai slide. Data: `cerebrum.js` |
+| Soal Drive 3.3 | 522 soal dari 26 PDF catatan belajar di folder Drive 3.3: pilih per folder atau per materi, latihan atau simulasi ujian. Kunci dan pembahasan dari PDF; 17 soal diberi catatan. Data: `tools/build_drive.py` + `tools/soal_drive_mentah.json` → `drive.js` |
 | Glosarium | Istilah dari bank soal |
 | Nalar Klinis | 10 topik pembanding, 118 butir dari tabel di slide |
 | Referensi | Tautan berkas Drive dan sumber yang tercetak di slide |
