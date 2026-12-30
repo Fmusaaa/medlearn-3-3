@@ -18,7 +18,7 @@ const TRAINCOUNT=10;
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===21,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===23,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -595,6 +595,29 @@ const TRAINCOUNT=10;
  await pg.setViewport({width:390,height:844}); await go('drive');
  ok('Halaman Soal Drive tidak meluber di layar HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await pg.screenshot({path:'/tmp/dr_hp.png',fullPage:false}); await pg.setViewport({width:1200,height:900}); await w8(100); await pg.screenshot({path:'/tmp/dr.png'});
+ // 25. UAM dan UAS Aldosteron
+ const e1=await pg.evaluate(()=>({u:ALDQ.filter(q=>q.ald==='uam').length,s:ALDQ.filter(q=>q.ald==='uas').length,
+   bad:ALDQ.filter(q=>q.opts.length<2||!(q.ans<q.opts.length)||!matOf(q.m)||!q.why||!q.concept||new Set(q.opts).size!==q.opts.length||(q.kunci==='koreksi')!==!!q.koreksi).map(q=>q.id),
+   urut:(()=>{const h=p=>new Set(ALDQ.filter(q=>q.ald===p).concat(ALD_SISA.filter(x=>x.p===p)).map(q=>q.no));const A=h('uam'),B=h('uas');return [...Array(31)].every((_,i)=>A.has(''+(i+1)))&&[...Array(80)].every((_,i)=>B.has(''+(i+1)));})()}));
+ ok('Aldosteron: 32 soal UAM, 77 soal UAS, semua nomor PDF ada',e1.u===32&&e1.s===77&&!e1.bad.length&&e1.urut,JSON.stringify(e1));
+ for(const p of ['uam','uas']){
+  await go('ald'+p); await pg.click('#ago'); await w8(200);
+  const x1=await pg.evaluate(p=>({all:SES.qs.every(q=>q.ald===p),n:SES.qs.length,t:document.querySelector('.qhead').innerText}),p);
+  ok('Sesi '+p+' Aldosteron hanya berisi soal '+p,x1.all&&x1.n===(p==='uam'?32:77)&&x1.t.toUpperCase().includes(p.toUpperCase()+' ALDOSTERON')&&!x1.t.includes('undefined'),x1.n+'');
+  const x2=await pg.evaluate(()=>{const o=[];SES.qs.forEach((q,i)=>{SES.i=i;SES.ans[i]=SES.ord[i].findIndex(x=>x.i===q.ans);renderQ();const f=document.querySelector('.fb');if(!f||!f.innerText.includes('Benar.')||/undefined/.test(document.querySelector('#v').innerText)||(!!q.img!==!!document.querySelector('.qimg')))o.push(q.id);});return o;});
+  ok('Semua soal '+p+' tampil lengkap dengan pembahasan dan gambar',!x2.length,x2.join());
+  await pg.evaluate(()=>{const q=SES.qs[0];SES.ans[0]=SES.ord[0].findIndex(x=>x.i!==q.ans);renderQ();}); await pg.click('#fin'); await w8(150);
+  ok('Hasil '+p+' tersimpan terpisah',await pg.evaluate(p=>{const a=S.att[S.att.length-1];return a.ald===p&&!a.uam&&!a.cer&&!a.drv&&a.items.filter(i=>!i.ok).length===1;},p));
+  await pg.click('#again'); await w8(150); ok('Ulangi sesi '+p,await pg.evaluate(p=>SES.qs.every(q=>q.ald===p)&&SES.qs.length>30,p));
+  await go('ald'+p); ok('Filter salah '+p+' menghitung satu',await pg.evaluate(()=>document.querySelector('#af option[value=salah]').textContent.includes('(1)')));
+  await go('exam'); await pg.select('#xmode','ald'+p); ok('Exam Simulator punya '+p+' Aldosteron',await pg.evaluate(()=>/^20 soal/.test(document.querySelector('#xinfo').textContent)));
+ }
+ ok('Gambar soal termuat',await pg.evaluate(async()=>{const L=ALDQ.concat(ALD_SISA).filter(q=>q.img);const r=await Promise.all(L.map(q=>new Promise(z=>{const i=new Image();i.onload=()=>z(i.naturalWidth>100);i.onerror=()=>z(false);i.src=q.img;})));return L.length===5&&r.every(Boolean);}));
+ await go('uam'); ok('Recall UAM lama tetap 61 soal',await pg.evaluate(()=>UAMQ.length===61&&CERQ.length===73&&DRVQ.length===522));
+ await go('wrong'); ok('Catatan Salah memuat Aldosteron',await pg.evaluate(()=>/UAM Aldosteron/.test(document.querySelector('#v').textContent)&&/UAS Aldosteron/.test(document.querySelector('#v').textContent)));
+ await pg.setViewport({width:390,height:844}); await go('alduas'); ok('Halaman UAS Aldosteron tidak meluber di HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await pg.screenshot({path:'/tmp/al_hp.png'});
+ await pg.setViewport({width:1200,height:900}); await go('alduas'); await w8(100); await pg.screenshot({path:'/tmp/al.png',fullPage:false});
+ await pg.evaluate(()=>{startSesi({ald:'uam',ids:['ald-uam-29'],n:1,mode:'practice'});SES.ans[0]=0;renderQ();}); await w8(150); await pg.screenshot({path:'/tmp/al_q.png'});
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');

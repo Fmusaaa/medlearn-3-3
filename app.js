@@ -58,12 +58,18 @@ const st=k=>S.mat[k]||{s:0,paham:0,catatan:0,last:''};
 const qOf=k=>DATA.q.filter(q=>q.m===k);
 const UQ=()=>(typeof UAMQ!=='undefined'?UAMQ:[]);
 const CQ=()=>(typeof CERQ!=='undefined'?CERQ:[]);
-const qById=id=>DATA.q.find(x=>x.id===id)||UQ().find(x=>x.id===id)||CQ().find(x=>x.id===id)||DQ().find(x=>x.id===id);
+const qById=id=>DATA.q.find(x=>x.id===id)||UQ().find(x=>x.id===id)||CQ().find(x=>x.id===id)||DQ().find(x=>x.id===id)||AQ().find(x=>x.id===id);
 const DQ=()=>(typeof DRVQ!=='undefined'?DRVQ:[]);
+const AQ=p=>(typeof ALDQ!=='undefined'?ALDQ:[]).filter(q=>!p||q.ald===p);
+const ALDN={uam:'UAM Aldosteron',uas:'UAS Aldosteron'};
+const ALDA={pdf:'Soal dan opsi dari PDF',sebagian:'Soal dari PDF, sebagian opsi dilengkapi',susun:'Disusun ulang dari potongan di PDF'};
+const ALDK={pdf:'kunci sesuai tanda di PDF',kosong:'tidak ditandai di PDF, kunci ditentukan dari slide atau pengetahuan umum',koreksi:'kunci di PDF diganti'};
+const pict=q=>q.img?`<img class="qimg" src="${q.img}" alt="Gambar soal nomor ${esc(q.no)}">`:'';
 const ASAL={asli:'Stem dan semua opsi dari recall',sebagian:'Stem dari recall, sebagian opsi dilengkapi',disusun:'Disusun ulang dari catatan recall',perkiraan:'Soal perkiraan: topik dari butir recall yang terpotong, kalimat dan opsi ditulis ulang'};
 const UT=()=>(typeof UAM_TOPIK!=='undefined'?UAM_TOPIK:{labels:[],map:{}});
 const topikUam=q=>(UT().map[q.id]||[]).map(i=>UT().labels[i]);
 function srcLine(q){const m=matOf(q.m);
+  if(q.ald)return 'Recall '+ALDN[q.ald]+' 2025, nomor '+esc(q.no)+' · '+ALDA[q.asal]+' · '+ALDK[q.kunci]+' · Materi terkait: '+esc(m.topik)+(q.catatan?'<br><b class="kor">Catatan:</b> '+esc(q.catatan):'')+(q.koreksi?'<br><b class="kor">Koreksi:</b> '+esc(q.koreksi):'');
   if(q.drv){const f=DRV_FILE[q.fi];return 'Soal Drive · <a href="'+gdUrl(f.g)+'" target="_blank" rel="noopener">'+esc(f.j)+'</a>, nomor '+q.no+' · Materi terkait: '+esc(m.topik)+(q.catatan?'<br><b class="kor">Catatan:</b> '+esc(q.catatan):'');}
   if(q.cer)return 'Latihan UAM 3.3 Cerebrum, soal nomor '+q.no+' · '+esc(CER_BAG[q.bag])+'<br>'+(q.slide?'Kunci cocok dengan materi: '+esc(q.ref):'Kunci dari PDF, belum ditemukan padanannya di slide')+' · Materi terkait: '+esc(m.topik)+(q.catatan?'<br><i>Catatan: '+esc(q.catatan)+'</i>':'')+(q.koreksi?'<br><b class="kor">Koreksi:</b> '+esc(q.koreksi):'');
   if(!q.uam){const tp=topikUam(q);return 'Sumber: '+esc(m.file)+', '+esc(q.ref)+(q.enrich?' · <i>Pengayaan: '+esc(q.enrich)+'</i>':'')+(tp.length?'<br>Topik yang keluar di UAM angkatan lalu: '+esc(tp.join('; ')):'');}
@@ -77,9 +83,9 @@ function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok
 function daysLeft(){const u=S.uam||UAM_START;const d=Math.ceil((new Date(u+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
-const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',uam:'Recall UAM',cer:'UAM Cerebrum',drive:'Soal Drive 3.3',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',uam:'Recall UAM',cer:'UAM Cerebrum',drive:'Soal Drive 3.3',alduam:'UAM Aldosteron',alduas:'UAS Aldosteron',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
 function go(p){location.hash=p;}
-function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,uam:vUam,cer:vCer,drive:vDrive,fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,pre:vPre,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,uam:vUam,cer:vCer,drive:vDrive,alduam:()=>vAld('uam'),alduas:()=>vAld('uas'),fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,pre:vPre,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
   if(p!=='train')TR=null; if(p!=='kasus')KS=null; if(p!=='pre')PR=null;
   $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
@@ -237,7 +243,7 @@ function vBank(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>startSesi({mats:[b.dataset.go],mode:'practice',n:qOf(b.dataset.go).length}));
 }
 function pick(opt){
-  let pool=(opt.drv?DQ():opt.cer?CQ():opt.uam?UQ():opt.only==='wrong'?DATA.q.concat(UQ(),CQ(),DQ()):DATA.q).slice();
+  let pool=(opt.ald?AQ(opt.ald):opt.drv?DQ():opt.cer?CQ():opt.uam?UQ():opt.only==='wrong'?DATA.q.concat(UQ(),CQ(),DQ(),AQ()):DATA.q).slice();
   if(opt.asal) pool=pool.filter(q=>opt.asal.includes(q.asal));
   if(opt.freq) pool=pool.filter(q=>q.lapor>=2);
   if(opt.mats&&opt.mats.length) pool=pool.filter(q=>opt.mats.includes(q.m));
@@ -264,18 +270,18 @@ function renderQ(){
   const m=matOf(q.m);
   let h=`<section class="card quiz">
    <div class="qhead"><span>${esc(s.label||m.topik)} · soal ${s.i+1}/${s.qs.length}</span>
-   <span>${s.mode==='exam'?`<b id="clk"></b> · `:''}${q.drv?'<span class="tag">Soal Drive</span> ':q.cer?'<span class="tag">UAM Cerebrum</span> ':q.uam?'<span class="tag">'+(q.asal==='perkiraan'?'perkiraan UAM':'recall UAM')+'</span> ':topikUam(q).length?'<span class="tag">topik UAM</span> ':''}${q.diff?`<span class="tag">${q.diff}</span> <span class="tag">${q.cat}</span>`:''}</span></div>
-   <p class="stem">${esc(q.stem)}</p>
+   <span>${s.mode==='exam'?`<b id="clk"></b> · `:''}${q.ald?'<span class="tag">'+ALDN[q.ald]+'</span> ':q.drv?'<span class="tag">Soal Drive</span> ':q.cer?'<span class="tag">UAM Cerebrum</span> ':q.uam?'<span class="tag">'+(q.asal==='perkiraan'?'perkiraan UAM':'recall UAM')+'</span> ':topikUam(q).length?'<span class="tag">topik UAM</span> ':''}${q.diff?`<span class="tag">${q.diff}</span> <span class="tag">${q.cat}</span>`:''}</span></div>
+   <p class="stem">${esc(q.stem)}</p>${pict(q)}
    <div class="opts">${o.map((x,i)=>{
      let cls='';
      if(s.mode==='practice'&&a!==null){ if(x.i===q.ans)cls=' ok'; else if(i===a)cls=' no'; }
      else if(a===i)cls=' sel';
-     return `<button class="opt${cls}" data-o="${i}"${s.mode==='practice'&&a!==null?' disabled':''}><b>${'ABCDE'[i]}</b> ${esc(x.t)}</button>`;}).join('')}</div>`;
+     return `<button class="opt${cls}" data-o="${i}"${s.mode==='practice'&&a!==null?' disabled':''}><b>${'ABCDEF'[i]}</b> ${esc(x.t)}</button>`;}).join('')}</div>`;
   if(s.mode==='practice'&&a!==null){
     const benar=o[a].i===q.ans;
-    h+=`<div class="fb ${benar?'good':'bad'}"><b>${benar?'Benar.':'Belum tepat.'}</b> Kunci: ${'ABCDE'[o.findIndex(x=>x.i===q.ans)]}.
+    h+=`<div class="fb ${benar?'good':'bad'}"><b>${benar?'Benar.':'Belum tepat.'}</b> Kunci: ${'ABCDEF'[o.findIndex(x=>x.i===q.ans)]}.
     <p>${esc(q.why)}</p>
-    ${q.drv?'':`<details><summary>Mengapa opsi lain salah</summary><ul>${o.map((x,i)=>x.i===q.ans?'':`<li><b>${'ABCDE'[i]}</b> ${esc(x.wn)}</li>`).join('')}</ul></details>`}
+    ${q.drv||q.ald?'':`<details><summary>Mengapa opsi lain salah</summary><ul>${o.map((x,i)=>x.i===q.ans?'':`<li><b>${'ABCDEF'[i]}</b> ${esc(x.wn)}</li>`).join('')}</ul></details>`}
     <p class="muted">${q.drv?'':'Konsep: '+esc(q.concept)+' · '}${srcLine(q)}</p></div>`;
   }
   h+=`<div class="qnav">
@@ -309,6 +315,7 @@ function finish(){
   if(s.qs.every(q=>q.uam))att.uam=true;
   if(s.qs.every(q=>q.cer))att.cer=true;
   if(s.qs.every(q=>q.drv))att.drv=true;
+  if(s.qs[0].ald&&s.qs.every(q=>q.ald===s.qs[0].ald))att.ald=s.qs[0].ald;
   S.att.push(att);
   items.forEach((it,i)=>{ const q=s.qs[i];
     if(!it.ok){ const ex=S.wrong.find(w=>w.id===q.id);
@@ -324,8 +331,8 @@ function result(att,s){
   <h3>Pembahasan</h3>`;
   s.qs.forEach((q,i)=>{const it=att.items[i],o=s.ord[i],ki=o.findIndex(x=>x.i===q.ans);
     h+=`<details class="rev ${it.ok?'good':'bad'}"><summary>${i+1}. ${it.ok?'Benar':'Salah'} — ${esc(q.concept)}</summary>
-    <p class="stem">${esc(q.stem)}</p><ul class="rl">${o.map((x,j)=>`<li class="${x.i===q.ans?'ok':''}${it.sel===x.i&&!it.ok?' no':''}"><b>${'ABCDE'[j]}</b> ${esc(x.t)}${x.i===q.ans?' <span class="tag">kunci</span>':''}</li>`).join('')}</ul>
-    <p>${esc(q.why)}</p>${q.drv?'':`<ul>${o.map((x,j)=>x.i===q.ans?'':`<li><b>${'ABCDE'[j]}</b> ${esc(x.wn)}</li>`).join('')}</ul>`}
+    <p class="stem">${esc(q.stem)}</p>${pict(q)}<ul class="rl">${o.map((x,j)=>`<li class="${x.i===q.ans?'ok':''}${it.sel===x.i&&!it.ok?' no':''}"><b>${'ABCDEF'[j]}</b> ${esc(x.t)}${x.i===q.ans?' <span class="tag">kunci</span>':''}</li>`).join('')}</ul>
+    <p>${esc(q.why)}</p>${q.drv||q.ald?'':`<ul>${o.map((x,j)=>x.i===q.ans?'':`<li><b>${'ABCDEF'[j]}</b> ${esc(x.wn)}</li>`).join('')}</ul>`}
     <p class="muted">${srcLine(q)}${q.diff?' · '+q.diff:''}</p></details>`;});
   const wrongHere=att.items.filter(i=>!i.ok);
   if(wrongHere.length)h+=`<h3>Klasifikasi kesalahan</h3><p class="muted">Pilih penyebab tiap kesalahan supaya Catatan Salah menyimpan alasannya, bukan hanya skor.</p>`+
@@ -333,7 +340,7 @@ function result(att,s){
   h+=`<div class="row"><button class="btn pri" id="again">Ulangi sesi ini</button><a class="btn" href="#perf">Lihat performance</a><a class="btn" href="#wrong">Catatan salah</a></div></section>`;
   $('#v').innerHTML=h;
   document.querySelectorAll('[data-ew]').forEach(se=>se.onchange=()=>{const w=S.wrong.find(x=>x.id===se.dataset.ew);if(w){w.why=se.value;save();toast('Penyebab kesalahan disimpan.');}});
-  $('#again').onclick=()=>startSesi(att.uam||att.cer||att.drv?{uam:!!att.uam,cer:!!att.cer,drv:!!att.drv,ids:s.qs.map(q=>q.id),mode:s.mode,n:t,label:att.label}:{mats:att.mats,mode:s.mode,n:t,label:att.label});
+  $('#again').onclick=()=>startSesi(att.uam||att.cer||att.drv||att.ald?{ald:att.ald||'',uam:!!att.uam,cer:!!att.cer,drv:!!att.drv,ids:s.qs.map(q=>q.id),mode:s.mode,n:t,label:att.label}:{mats:att.mats,mode:s.mode,n:t,label:att.label});
 }
 
 /* ---------- recall UAM ---------- */
@@ -450,6 +457,33 @@ function vDrive(){
   document.querySelectorAll('[data-dgo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dgo;startSesi({drv:true,ids:per[i].map(q=>q.id),n:per[i].length,mode:'practice',urut:true,label:'Soal Drive · '+DRV_FILE[i].j});});
 }
 
+/* ---------- recall Aldosteron: UAM dan UAS terpisah ---------- */
+function vAld(p){
+  const Q=AQ(p),nm=ALDN[p],ot=p==='uam'?'uas':'uam';
+  if(!Q.length){$('#v').innerHTML='<section class="card"><h2>'+nm+'</h2><p class="warn">aldosteron.js tidak termuat.</p></section>';return;}
+  const st={};S.att.forEach(a=>a.items.forEach(i=>{if(i.id.startsWith('ald-'+p+'-'))st[i.id]=i.ok;}));
+  const att=S.att.filter(a=>a.ald===p),nil=a=>Math.round(a.items.filter(i=>i.ok).length/a.items.length*100),last=att[att.length-1];
+  const F={all:['Semua soal',Q],baru:['Belum dikerjakan',Q.filter(q=>!(q.id in st))],salah:['Terakhir dijawab salah',Q.filter(q=>st[q.id]===false)],kor:['Kuncinya dikoreksi',Q.filter(q=>q.koreksi)],asli:['Soal dan opsi dari PDF saja',Q.filter(q=>q.asal==='pdf')]};
+  const sisa=ALD_SISA.filter(x=>x.p===p);
+  $('#v').innerHTML=`<section class="card"><h2>${nm} 2025</h2>
+  <p>${Q.length} soal dari PDF recall ${p.toUpperCase()} modul 3.3 angkatan Aldosteron. Semua nomor dipertahankan, termasuk yang berulang atau sudah ada di Recall UAM. Ini catatan mahasiswa, bukan soal resmi. Paket ${ALDN[ot]} ada di <a href="#ald${ot}">halamannya sendiri</a>.</p>
+  <div class="grid4">${card('Dikerjakan',Q.filter(q=>q.id in st).length+' / '+Q.length,'')}${card('Dijawab benar',Q.filter(q=>st[q.id]).length,'pada percobaan terakhir')}${card('Nilai terakhir',last?nil(last)+'%':'—',last?esc(last.label):'belum dikerjakan')}${card('Nilai terbaik',att.length?Math.max(...att.map(nil))+'%':'—',att.length+' sesi')}</div>
+  <div class="form">
+   <label>Pilih soal<select id="af" class="in">${Object.keys(F).map(k=>`<option value="${k}">${F[k][0]} (${F[k][1].length})</option>`).join('')}</select></label>
+   <label>Cara kerja<select id="at" class="in"><option value="practice">Latihan (pembahasan langsung)</option><option value="exam">Simulasi ujian (kunci setelah diserahkan)</option></select></label>
+   <label>Urutan soal<select id="ao" class="in"><option value="urut">Sesuai nomor di PDF</option><option value="acak">Acak</option></select></label>
+  </div>
+  <p id="ainfo" class="muted"></p>
+  <button class="btn pri" id="ago">Mulai</button></section>
+  <section class="card"><h2>Kunci yang dikoreksi</h2><ul>${F.kor[1].map(q=>`<li><b>Nomor ${esc(q.no)}, ${esc(q.concept)}.</b> ${esc(q.koreksi)}</li>`).join('')}</ul></section>
+  ${sisa.length?`<section class="card"><h2>Nomor yang tidak bisa dijadikan soal</h2><ul>${sisa.map(x=>`<li><b>Nomor ${esc(x.no)}.</b> ${esc(x.t)}<br><span class="muted">${esc(x.k)}</span>${pict(x)}</li>`).join('')}</ul></section>`:''}
+  <details class="card"><summary><b>Daftar semua soal</b> (${Q.filter(q=>st[q.id]).length}/${Q.length} benar)</summary><table class="stack"><thead><tr><th>No.</th><th>Konsep</th><th>Asal</th><th>Kunci</th><th>Status</th></tr></thead><tbody>${Q.map(q=>`<tr data-aq="${q.id}"><td>${esc(q.no)}</td><td>${esc(q.concept)}</td><td>${{pdf:'PDF',sebagian:'sebagian',susun:'disusun'}[q.asal]}</td><td>${{pdf:'dari PDF',kosong:'tidak ditandai',koreksi:'dikoreksi'}[q.kunci]}</td><td>${q.id in st?(st[q.id]?'benar':'salah'):'—'}</td></tr>`).join('')}</tbody></table></details>`;
+  const sync=()=>{const n=F[$('#af').value][1].length;$('#ainfo').textContent=n?n+' soal. Opsi selalu diacak.':'Tidak ada soal untuk pilihan ini.';};
+  $('#af').onchange=sync;sync();
+  $('#ago').onclick=()=>{const k=$('#af').value,f=F[k];if(!f[1].length){toast('Tidak ada soal untuk pilihan ini.');return;}
+    startSesi({ald:p,ids:f[1].map(q=>q.id),n:f[1].length,mode:$('#at').value,urut:$('#ao').value==='urut',label:nm+(k==='all'?'':' · '+f[0])});};
+}
+
 /* ---------- exam simulator ---------- */
 function vExam(){
   const deps=[...new Set(DATA.inv.filter(m=>qOf(m.k).length).map(m=>m.dep))];
@@ -457,7 +491,7 @@ function vExam(){
   $('#v').innerHTML=`<section class="card"><h2>Custom exam builder</h2>
   <p class="muted">Soal dan opsi diacak. Dalam mode ujian, kunci dan pembahasan baru muncul setelah diserahkan.</p>
   <div class="form">
-   <label>Mode<select id="xmode" class="in"><option value="all">Gabungan semua materi</option><option value="dep">Per departemen</option><option value="mat">Per materi</option><option value="sk">Per skenario PBL</option><option value="wrong">Soal yang pernah salah</option><option value="new">Soal yang belum pernah dikerjakan</option><option value="hard">Khusus soal sulit</option><option value="uam">Recall UAM 3.3 (pasti + perkiraan)</option><option value="cer">UAM Cerebrum (73 soal)</option><option value="drv">Soal Drive 3.3 (522 soal)</option><option value="uamtopik">Bank slide bertopik UAM</option></select></label>
+   <label>Mode<select id="xmode" class="in"><option value="all">Gabungan semua materi</option><option value="dep">Per departemen</option><option value="mat">Per materi</option><option value="sk">Per skenario PBL</option><option value="wrong">Soal yang pernah salah</option><option value="new">Soal yang belum pernah dikerjakan</option><option value="hard">Khusus soal sulit</option><option value="uam">Recall UAM 3.3 (pasti + perkiraan)</option><option value="cer">UAM Cerebrum (73 soal)</option><option value="drv">Soal Drive 3.3 (522 soal)</option><option value="alduam">UAM Aldosteron (${AQ('uam').length} soal)</option><option value="alduas">UAS Aldosteron (${AQ('uas').length} soal)</option><option value="uamtopik">Bank slide bertopik UAM</option></select></label>
    <label id="lbD" hidden>Departemen<select id="xdep" class="in">${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
    <label id="lbM" hidden>Materi<select id="xmat" class="in">${mats.map(m=>`<option value="${m.k}">${esc(m.topik)}</option>`).join('')}</select></label>
    <label id="lbS" hidden>Skenario<select id="xsk" class="in">${TUTOR.map(t=>`<option value="${t.n}">${t.n}. ${esc(t.j)}</option>`).join('')}</select></label>
@@ -477,6 +511,7 @@ function vExam(){
     else if(m==='sk'){o.sk=$('#xsk').value;o.label='Skenario '+o.sk+': '+TUTOR[+o.sk-1].j;}
     else if(m==='uam'){o.uam=true;o.label='Recall UAM 3.3';}
     else if(m==='drv'){o.drv=true;o.label='Soal Drive 3.3';}
+    else if(m==='alduam'||m==='alduas'){o.ald=m.slice(3);o.label=ALDN[o.ald];}
     else if(m==='cer'){o.cer=true;o.label='UAM Cerebrum';}
     else if(m==='uamtopik'){o.ids=Object.keys(UT().map);o.label='Bank slide bertopik UAM';}
     else if(['wrong','new','hard'].includes(m)){o.only=m;o.label={wrong:'Soal pernah salah',new:'Soal baru',hard:'Soal sulit'}[m];}
@@ -515,7 +550,7 @@ function fcRun(list,i){
   if(i>=list.length){$('#fcbox').innerHTML='<section class="card"><h2>Selesai</h2><p>Semua kartu pada sesi ini sudah dinilai.</p></section>';return;}
   const q=list[i],m=matOf(q.m);
   $('#fcbox').innerHTML=`<section class="card fc"><div class="qhead"><span>${esc(m.topik)} · kartu ${i+1}/${list.length}</span><span class="tag">${q.diff}</span></div>
-  <p class="muted">${esc(q.concept)}</p><p class="stem">${esc(q.stem)}</p>
+  <p class="muted">${esc(q.concept)}</p><p class="stem">${esc(q.stem)}</p>${pict(q)}
   <button class="btn pri" id="flip">Lihat jawaban</button><div id="back" hidden>
    <p class="ansx"><b>Jawaban:</b> ${esc(q.opts[q.ans])}</p><p>${esc(q.why)}</p>
    <p class="muted">${esc(m.file)}, ${esc(q.ref)}</p>
@@ -535,8 +570,8 @@ function vWrong(){
   let h=`<section class="card"><h2>Ringkasan penyebab</h2><table class="stack"><thead><tr><th>Penyebab</th><th>Jumlah</th></tr></thead><tbody>${Object.entries(byW).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}</td></tr>`).join('')}</tbody></table>
   <div class="row"><button class="btn pri" id="redo">Kerjakan ulang semua soal yang pernah salah (${S.wrong.length})</button></div></section>`;
   h+=S.wrong.slice().reverse().map(w=>{const q=qById(w.id);if(!q)return'';const m=matOf(q.m);
-   return `<details class="card rev bad"><summary>${esc(m.topik)} — ${esc(q.concept)}${q.drv?' <span class="tag">Soal Drive</span>':q.cer?' <span class="tag">UAM Cerebrum</span>':q.uam?' <span class="tag">recall UAM</span>':''}${w.fixed?' <span class="tag">sudah benar '+w.fixed+'</span>':''}</summary>
-   <p class="stem">${esc(q.stem)}</p>
+   return `<details class="card rev bad"><summary>${esc(m.topik)} — ${esc(q.concept)}${q.ald?' <span class="tag">'+ALDN[q.ald]+'</span>':q.drv?' <span class="tag">Soal Drive</span>':q.cer?' <span class="tag">UAM Cerebrum</span>':q.uam?' <span class="tag">recall UAM</span>':''}${w.fixed?' <span class="tag">sudah benar '+w.fixed+'</span>':''}</summary>
+   <p class="stem">${esc(q.stem)}</p>${pict(q)}
    <p><b>Jawaban saya:</b> ${w.sel===null?'kosong':esc(q.opts[w.sel])}<br><b>Jawaban benar:</b> ${esc(q.opts[q.ans])}</p>
    <p>${esc(q.why)}</p>
    <p class="muted">${srcLine(q)} · Salah ${w.n}× · Terakhir ${w.d}</p>
