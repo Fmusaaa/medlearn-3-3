@@ -87,9 +87,9 @@ function allScore(){let b=0,t=0;S.att.forEach(a=>a.items.forEach(i=>{t++;if(i.ok
 function daysLeft(){const u=S.uam||UAM_START;const d=Math.ceil((new Date(u+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);return d;}
 
 /* ---------- navigasi ---------- */
-const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',kisi:'Kisi-kisi Dosen',uam:'Recall UAM',cer:'UAM Cerebrum',drive:'Soal Drive 3.3',alduam:'UAM Aldosteron',alduas:'UAS Aldosteron',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
+const PAGES={dash:'Dashboard',plan:'Study Planner',mat:'Materi & PPT Tracker',map:'Peta Konsep',bank:'Question Bank',exam:'Exam Simulator',kisi:'Kisi-kisi Dosen',catat:'Catatan Kisi-kisi',uam:'Recall UAM',cer:'UAM Cerebrum',drive:'Soal Drive 3.3',alduam:'UAM Aldosteron',alduas:'UAS Aldosteron',fc:'Flashcard',wrong:'Catatan Salah',pbl:'Tutorial PBL',kasus:'Simulator Kasus',pre:'Pretest Parasit',skill:'Skill Lab',glos:'Glosarium',train:'Nalar Klinis',ref:'Referensi',perf:'Performance',cov:'Coverage Matrix',set:'Data & Backup'};
 function go(p){location.hash=p;}
-function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,kisi:vKisi,uam:vUam,cer:vCer,drive:vDrive,alduam:()=>vAld('uam'),alduas:()=>vAld('uas'),fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,pre:vPre,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
+function router(){const p=(location.hash||'#dash').slice(1);const f=({dash:vDash,plan:vPlan,mat:vMat,map:vMap,bank:vBank,exam:vExam,kisi:vKisi,catat:vCatat,uam:vUam,cer:vCer,drive:vDrive,alduam:()=>vAld('uam'),alduas:()=>vAld('uas'),fc:vFc,wrong:vWrong,pbl:vPbl,kasus:vKasus,pre:vPre,skill:vSkill,glos:vGlos,train:vTrain,ref:vRef,perf:vPerf,cov:vCov,set:vSet})[p]||vDash;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+p));
   if(p!=='train')TR=null; if(p!=='kasus')KS=null; if(p!=='pre')PR=null;
   $('#pt').textContent=PAGES[p]||'Dashboard'; $('#main').scrollTop=0; f(); $('#sb').classList.remove('open');}
@@ -483,15 +483,45 @@ function vKisi(){
   ${deps.map(d=>`<h2 class="kdep">${esc(d)}</h2>${KISI.filter(k=>k.dep===d).map(k=>{const L=per(k.id);return `<details class="card" data-ks="${k.id}"><summary><b>${esc(k.j)}</b> <span class="muted">${L.filter(q=>st[q.id]).length}/${L.length} benar</span></summary>
    <div class="ktw"><table class="stack"><thead><tr>${k.h.map(x=>`<th>${esc(x)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>${k.r.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c)||'–':c?'<b>'+esc(c)+'</b>':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
    <p><b>Cara membedakan</b></p><ul>${k.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-   <button class="btn pri" data-kgo="${k.id}">Latihan ${L.length} soal</button></details>`;}).join('')}`).join('')}
-  <section class="card"><h2>Sumber</h2><p>Catatan dan kunci mengikuti catatan slide yang ada di aplikasi ini. ${Q.filter(q=>q.umum).length} soal memakai pengetahuan umum karena belum ditemukan di slide, dan diberi tanda di pembahasannya. Gambar CT dan histopatologi adalah skema buatan, bukan foto asli, jadi tetap latihan dengan gambar di slide.</p></section>`;
+   <button class="btn pri" data-kgo="${k.id}">Latihan ${L.length} soal</button> <button class="btn" data-kcat="${k.id}">Baca catatan lengkap</button></details>`;}).join('')}`).join('')}
+  <section class="card"><h2>Sumber</h2><p>Catatan dan kunci mengikuti catatan slide yang ada di aplikasi ini. ${Q.filter(q=>q.umum).length} soal memakai pengetahuan umum karena belum ditemukan di slide, dan diberi tanda di pembahasannya. Gambar CT adalah skema buatan, bukan foto asli. Gambar histopatologi yang bertuliskan “Skema” juga buatan.</p></section>`;
   const sel=()=>{const d=$('#kd').value,p=$('#kp').value;return (d==='all'?Q:perD(d)).filter(q=>p==='all'||(p==='baru'?!(q.id in st):p==='salah'?st[q.id]===false:!!q.img));};
   const n=()=>Math.max(1,+$('#kn').value||30);
   const sync=()=>{const c=sel().length;$('#kinfo').textContent=c?Math.min(c,n())+' soal dari '+c+' yang cocok. Soal dan opsi diacak.':'Tidak ada soal untuk pilihan ini.';};
   ['kd','kp','kn'].forEach(i=>$('#'+i).onchange=sync);sync();
   $('#kgo').onclick=()=>{const L=sel(),d=$('#kd').value;if(!L.length){toast('Tidak ada soal untuk pilihan ini.');return;}
     startSesi({kisi:true,ids:L.map(q=>q.id),n:n(),mode:$('#kt').value,label:'Kisi-kisi'+(d==='all'?'':' · '+d)});};
+  document.querySelectorAll('[data-kcat]').forEach(b=>b.onclick=()=>{CATBUKA=b.dataset.kcat;location.hash='#catat';});
   document.querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>{const k=kisiOf(b.dataset.kgo),L=per(k.id);startSesi({kisi:true,ids:L.map(q=>q.id),n:L.length,mode:'practice',urut:true,label:'Kisi-kisi · '+k.j});});
+}
+
+/* ---------- catatan materi kisi-kisi ---------- */
+let CATBUKA='';
+function catHtml(L){
+  let o='',ul=false;const f=x=>{const u=x.endsWith('°');if(u)x=x.slice(0,-1).trim();return esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(u?' <abbr class="umum" title="Memuat pengetahuan umum, tidak ditemukan di catatan slide">°</abbr>':'');};
+  L.forEach(x=>{const b=x.startsWith('- ');if(ul&&!b){o+='</ul>';ul=false;}
+    if(x.startsWith('## '))o+='<h3>'+f(x.slice(3))+'</h3>';else if(b){if(!ul){o+='<ul>';ul=true;}o+='<li>'+f(x.slice(2))+'</li>';}else o+='<p>'+f(x)+'</p>';});
+  return o+(ul?'</ul>':'');
+}
+const galeri=id=>{const L=typeof GAMBAR_PA!=='undefined'&&GAMBAR_PA[id];return L?`<h3>Gambar</h3><div class="gal">${L.map(g=>`<figure><img src="${g.src}" alt="${esc(g.j)}" loading="lazy"><figcaption><b>${esc(g.j)}</b><br>${esc(g.c)}<br><span class="muted">${esc(g.s)}</span></figcaption></figure>`).join('')}</div>`:'';};
+function vCatat(){
+  if(typeof CATATAN==='undefined'||typeof KISI==='undefined'){$('#v').innerHTML='<section class="card"><h2>Catatan Kisi-kisi</h2><p class="warn">catatan.js tidak termuat.</p></section>';return;}
+  const deps=[...new Set(KISI.map(k=>k.dep))];
+  $('#v').innerHTML=`<section class="card"><h2>Catatan materi kisi-kisi</h2>
+  <p>Catatan untuk ${KISI.length} submateri di kisi-kisi dosen, disusun dari catatan slide. Tanda <abbr class="umum">°</abbr> berarti baris itu memuat pengetahuan umum yang tidak ditemukan di catatan slide, jadi cocokkan dengan dosen bila berbeda.</p>
+  <div class="form"><label>Departemen<select id="cd" class="in"><option value="all">Semua</option>${deps.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label>
+  <label>Cari di catatan<input id="cq" class="in" type="search" placeholder="misalnya: Horner"></label></div>
+  <button class="btn" id="cb">Buka semua</button> <button class="btn" id="ct">Tutup semua</button><p id="cinfo" class="muted"></p></section>
+  ${KISI.map(k=>`<details class="card catat" data-cat="${k.id}"${CATBUKA===k.id?' open':''}><summary><b>${esc(k.j)}</b> <span class="muted">${esc(k.dep)}</span></summary>${catHtml(CATATAN[k.id])}${galeri(k.id)}
+   <h3>Tabel ringkas</h3><div class="ktw"><table class="stack"><thead><tr>${k.h.map(x=>`<th>${esc(x)||'&nbsp;'}</th>`).join('')}</tr></thead><tbody>${k.r.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c)||'–':c?'<b>'+esc(c)+'</b>':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+   <h3>Cara membedakan</h3><ul>${k.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+   <button class="btn pri" data-cgo="${k.id}">Latihan ${KQ().filter(q=>q.kisi===k.id).length} soal</button></details>`).join('')}`;
+  const D=[...document.querySelectorAll('[data-cat]')];
+  const saring=()=>{const d=$('#cd').value,s=$('#cq').value.trim().toLowerCase();let n=0;D.forEach(x=>{const k=kisiOf(x.dataset.cat),ok=(d==='all'||k.dep===d)&&(!s||x.textContent.toLowerCase().includes(s));x.hidden=!ok;if(ok)n++;});$('#cinfo').textContent=n+' submateri'+(s?' memuat “'+$('#cq').value.trim()+'”':'')+'.';};
+  $('#cd').onchange=saring;$('#cq').oninput=saring;saring();
+  $('#cb').onclick=()=>D.forEach(x=>{if(!x.hidden)x.open=true;});$('#ct').onclick=()=>D.forEach(x=>x.open=false);
+  document.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>{const k=kisiOf(b.dataset.cgo),L=KQ().filter(q=>q.kisi===k.id);startSesi({kisi:true,ids:L.map(q=>q.id),n:L.length,mode:'practice',urut:true,label:'Kisi-kisi · '+k.j});});
+  if(CATBUKA){const x=document.querySelector('[data-cat="'+CATBUKA+'"]');CATBUKA='';if(x)setTimeout(()=>x.scrollIntoView({block:'start'}),0);}
 }
 
 /* ---------- recall Aldosteron: UAM dan UAS terpisah ---------- */

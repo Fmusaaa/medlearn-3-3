@@ -18,7 +18,7 @@ const TRAINCOUNT=10;
 
  // 1. navigasi semua menu
  const keys=await pg.evaluate(()=>[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href')));
- ok('Semua menu terdaftar',keys.length===24,keys.length+' menu');
+ ok('Semua menu terdaftar',keys.length===25,keys.length+' menu');
  for(const k of keys){ await go(k.slice(1));
    const n=await pg.evaluate(()=>document.querySelector('#v').innerText.trim().length);
    ok('Halaman '+k+' terbuka',n>40,n+' char'); }
@@ -623,15 +623,15 @@ const TRAINCOUNT=10;
  const k1=await pg.evaluate(()=>({n:KISIQ.length,k:KISI.length,min:Math.min(...KISI.map(k=>KISIQ.filter(q=>q.kisi===k.id).length)),d:document.querySelectorAll('[data-ks]').length,
    bad:KISIQ.filter(q=>q.opts.length!==5||!q.beda||!q.why||!matOf(q.m)||!kisiOf(q.kisi)).map(q=>q.id),u:new Set(KISIQ.map(q=>q.stem)).size,
    sama:KISIQ.filter(q=>UAMQ.concat(CERQ,ALDQ,DRVQ,DATA.q).some(r=>r.stem.trim()===q.stem.trim())).length}));
- ok('Kisi-kisi: 143 soal, 30 submateri, minimal 4 soal, tidak menyalin soal lain',k1.n===143&&k1.k===30&&k1.min>=4&&k1.d===30&&!k1.bad.length&&k1.u===143&&!k1.sama,JSON.stringify(k1));
+ ok('Kisi-kisi: 152 soal, 30 submateri, minimal 4 soal, tidak menyalin soal lain',k1.n===152&&k1.k===30&&k1.min>=4&&k1.d===30&&!k1.bad.length&&k1.u===152&&!k1.sama,JSON.stringify(k1));
  await pg.evaluate(()=>{document.querySelector('[data-ks=pk1]').open=true;}); await pg.click('[data-kgo=pk1]'); await w8(150);
  ok('Latihan per submateri berurutan',await pg.evaluate(()=>SES.qs.length===4&&SES.qs.every((q,i)=>q.kisi==='pk1'&&q.no===String(i+1))));
- await go('kisi'); await pg.evaluate(()=>{const x=document.querySelector('#kn');x.value=143;x.onchange();}); await pg.click('#kgo'); await w8(200);
+ await go('kisi'); await pg.evaluate(()=>{const x=document.querySelector('#kn');x.value=152;x.onchange();}); await pg.click('#kgo'); await w8(200);
  const k2=await pg.evaluate(()=>{const o=[];SES.qs.forEach((q,i)=>{SES.i=i;SES.ans[i]=SES.ord[i].findIndex(x=>x.i===q.ans);renderQ();const f=document.querySelector('.fb');if(!f.innerText.includes('Benar.')||!f.innerText.includes('Cara membedakan:')||/undefined/.test(document.querySelector('#v').innerText)||(!!q.img!==!!document.querySelector('.qimg')))o.push(q.id);});return {n:SES.qs.length,o};});
- ok('Semua soal kisi-kisi tampil dengan cara membedakan',k2.n===143&&!k2.o.length,k2.o.join());
+ ok('Semua soal kisi-kisi tampil dengan cara membedakan',k2.n===152&&!k2.o.length,k2.o.join());
  await pg.evaluate(()=>{const q=SES.qs[0];SES.ans[0]=SES.ord[0].findIndex(x=>x.i!==q.ans);renderQ();}); await pg.click('#fin'); await w8(200);
  ok('Hasil kisi-kisi tersimpan terpisah',await pg.evaluate(()=>{const a=S.att[S.att.length-1];return a.kisi&&!a.uam&&!a.ald&&!a.drv&&a.items.filter(i=>!i.ok).length===1&&document.querySelector('#v').textContent.includes('Cara membedakan:');}));
- await pg.click('#again'); await w8(150); ok('Ulangi sesi kisi-kisi',await pg.evaluate(()=>SES.qs.length===143&&SES.qs.every(q=>q.kisi)));
+ await pg.click('#again'); await w8(150); ok('Ulangi sesi kisi-kisi',await pg.evaluate(()=>SES.qs.length===152&&SES.qs.every(q=>q.kisi)));
  await go('kisi'); await pg.select('#kp','img'); ok('Filter soal gambar',await pg.evaluate(()=>/dari 10 /.test(document.querySelector('#kinfo').textContent)));
  ok('Skema gambar termuat',await pg.evaluate(async()=>{const r=await Promise.all(KISIQ.filter(q=>q.img).map(q=>new Promise(z=>{const i=new Image();i.onload=()=>z(true);i.onerror=()=>z(false);i.src=q.img;})));return r.length===10&&r.every(Boolean);}));
  await go('exam'); await pg.select('#xmode','kisi'); ok('Exam Simulator punya mode kisi-kisi',await pg.evaluate(()=>/^20 soal/.test(document.querySelector('#xinfo').textContent)));
@@ -639,6 +639,22 @@ const TRAINCOUNT=10;
  ok('Halaman kisi-kisi tidak meluber di HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await pg.evaluate(()=>document.querySelector('[data-ks=pk1]').scrollIntoView()); await pg.screenshot({path:'/tmp/k_hp.png'});
  await pg.setViewport({width:1200,height:1000}); await go('kisi'); await pg.evaluate(()=>{const x=document.querySelector('[data-ks=pk1]');x.open=true;x.scrollIntoView();}); await w8(100); await pg.screenshot({path:'/tmp/k.png'});
  await pg.click('[data-kgo=r1]').catch(async()=>{await pg.evaluate(()=>document.querySelector('[data-kgo=r1]').click());}); await w8(100); await pg.evaluate(()=>{SES.ans[0]=0;renderQ();}); await w8(100); await pg.screenshot({path:'/tmp/k_q.png'});
+ // 27. Catatan Kisi-kisi
+ await pg.setViewport({width:1200,height:1000}); await go('catat');
+ const c1=await pg.evaluate(()=>{document.querySelector('#cb').click();const v=document.querySelector('#v').innerText;return {n:document.querySelectorAll('[data-cat]').length,buka:document.querySelectorAll('[data-cat][open]').length,mark:/\*\*|##|undefined/.test(v),kosong:KISI.filter(k=>!(CATATAN[k.id]||[]).length).length};});
+ ok('Catatan: 30 submateri terbuka tanpa sisa markup',c1.n===30&&c1.buka===30&&!c1.mark&&!c1.kosong,JSON.stringify(c1));
+ await pg.type('#cq','Horner'); await w8(80); ok('Pencarian catatan',await pg.evaluate(()=>{const n=[...document.querySelectorAll('[data-cat]')].filter(x=>!x.hidden&&x.getBoundingClientRect().height>0).length;return n>0&&n<6;}));
+ await go('kisi'); await pg.evaluate(()=>document.querySelector('[data-kcat=n6]').click()); await w8(200); ok('Tombol catatan membuka submateri yang tepat',await pg.evaluate(()=>location.hash==='#catat'&&document.querySelectorAll('[data-cat][open]').length===1&&document.querySelector('[data-cat=n6]').open));
+ await pg.screenshot({path:'/tmp/c.png'});
+ await pg.evaluate(()=>document.querySelector('[data-cgo=n6]').click()); await w8(120); ok('Latihan dari catatan',await pg.evaluate(()=>SES.qs.length===5&&SES.qs.every(q=>q.kisi==='n6')));
+ await pg.setViewport({width:390,height:844}); await go('catat'); await pg.evaluate(()=>document.querySelector('#cb').click()); await w8(150); ok('Catatan tidak meluber di HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await pg.evaluate(()=>document.querySelector('[data-cat=pa3]').scrollIntoView()); await pg.screenshot({path:'/tmp/c_hp.png'});
+ // 28. Gambar PA (file lokal, tidak ada di repo publik)
+ if(await pg.evaluate(()=>typeof GAMBAR_PA!=='undefined')){
+  await go('catat'); await pg.evaluate(()=>document.querySelectorAll('[data-cat=pa1],[data-cat=pa3]').forEach(x=>{x.open=true;x.querySelectorAll('img').forEach(i=>i.loading='eager');})); await w8(600);
+  ok('Gambar PA termuat',await pg.evaluate(()=>{const L=[...document.querySelectorAll('.gal img')];return L.length===17&&L.every(i=>i.complete&&i.naturalWidth>100);}));
+  ok('Gambar PA tidak meluber di HP',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await pg.setViewport({width:1200,height:1100}); await pg.evaluate(()=>document.querySelector('[data-cat=pa1] .gal').scrollIntoView()); await w8(100); await pg.screenshot({path:'/tmp/g.png'});
+ }
  ok('Tidak ada error JS sepanjang pengujian',errs.length===0,errs.slice(0,3).join(' | '));
  await b.close(); srv.close();
  console.log('\n'+PASS.length+' lulus, '+FAIL.length+' gagal');
